@@ -8,6 +8,9 @@ description: KnightSMP all-in-one plugin - Dollar economy, shops, kits, market, 
 softdepend: [Geyser-Spigot, floodgate, ViaVersion, ViaBackwards]
 
 commands:
+  check: {description: Look at a player's inventory or Ender Chest (operators), usage: /check, permission: knightsmp.check}
+  anti: {description: Anti-Netherite Mode switch (operators), usage: /anti, permission: knightsmp.anti}
+  settps: {description: Set the /tps destination to your position (operators), usage: /settps, permission: knightsmp.settps}
   reset: {description: Reset money and bounty (operators only), usage: /reset}
   tps: {description: Teleport to the server's fixed point, usage: /tps, permission: knightsmp.tps}
   settings: {description: Your personal settings, usage: /settings, permission: knightsmp.settings}
@@ -24,9 +27,12 @@ commands:
   shop: {description: General shop, usage: /shop, permission: knightsmp.shop}
   shopkits: {description: Kit shop, usage: /shopkits, permission: knightsmp.kits}
   sell: {description: Sell items to the market, usage: /sell, permission: knightsmp.sell}
-  knight: {description: KnightSMP admin command, usage: "/knight <reload/setbounty/resetbounty/market>", permission: knightsmp.admin}
+  knight: {description: KnightSMP admin command, usage: "/knight <reload/setbounty/resetbounty/market/admin>", permission: knightsmp.admin}
 
 permissions:
+  knightsmp.check: {default: op}
+  knightsmp.anti: {default: op}
+  knightsmp.settps: {default: op}
   knightsmp.tps: {default: true}
   knightsmp.settings: {default: true}
   knightsmp.stat: {default: true}

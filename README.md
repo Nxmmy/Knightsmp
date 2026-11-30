@@ -1,10 +1,26 @@
-# Mods For KnightSMP 2.1.0
+# Mods For KnightSMP 3.0.0
 
 Anarchy-style Paper plugin: **Dollar ($) economy**, /shop (blocks, nature, redstone, combat, tools, food, enchantment books, potions), /shopkits, /sell with a 24-hour dynamic market,
 bounties with a WANTED #1 role, a Money/Bounty/Kills sidebar, **/stat**, **/pay with a receiver animation**, **/settings**, **/reset** (OP only), `/home`, **/tps**, and combat logging. Server-side only; Java and Bedrock (Geyser/Floodgate) use the same plain chest menus.
 The only teleports are `/home` and `/tps` - there is no random teleport and no /tpa, /spawn, /back (vanilla `/tp` is untouched).
 
-Requirements: Paper 26.3, Java 25. Optional: ViaVersion, ViaBackwards, Geyser-Spigot, Floodgate. Build output: `ModsForKnightSMP-2.1.0.jar`.
+Requirements: Paper 26.3, Java 25. Optional: ViaVersion, ViaBackwards, Geyser-Spigot, Floodgate. Build output: `ModsForKnightSMP-3.0.0.jar`.
+
+## Fixes after the first 2.1.0 test
+* **Redstone: Component and the block shop were empty on servers**: the plugin only copied shop.yml, kits.yml and market.yml; blocks.yml, enchants.yml and potions.yml were never copied, so every rule-priced category had no items. All six are now copied.
+* **Old shop files on existing servers**: a server that already had shop.yml kept the old copy forever. Each data file now has a `schema:` version. When the bundled version is newer, the old file is renamed to `<name>.old-<time>` and the new one is installed. Copy any prices you changed back by hand.
+* **New config keys** are merged into the existing config.yml (existing values are kept). Note: saving the config rewrites it, so the comments in your config.yml are removed.
+* **Mob Spawn** now really works: when a player's Mob Spawn is Closed, natural mob spawns within `mob-spawn.radius` (64 blocks) of them are cancelled, and Paper's per-player spawn flag is also set. Other players in that area get no natural mobs there too; players farther away are unaffected.
+
+## What's new in 3.0.0
+* **/shop - Redstone Components**: a category with 27 Survival redstone components listed explicitly (torch, repeater, comparator, observer, pistons, dispenser, dropper, hopper, target, levers, buttons, pressure plates, tripwire hook, daylight detector, redstone lamp, note block, crafter and more). Prices come from the ingredients and crafting steps. Redstone Dust stays in the Ores shop only, because /sell buys it.
+* **/settps** (operators): saves your current position as the /tps destination (database, survives restarts). Unsafe spots are refused.
+* **/tps** teleports to the /settps destination. Until one is set it uses config.yml (791, 73, 609). Same safety rules as before.
+* **/anti** (operators): chest menu with one toggle. Anti-Netherite Mode ON removes netherite armour, offhand and held netherite tools/weapons from everyone, moving them to the inventory, then the Ender Chest, then the ground. Players see "Anti-Netherite Mode is On! ..." and, when the inventory is full, "Your Inventory is Full! ...". Wearing attempts are cancelled and every online admin sees "<player> is Trying to wear Netherite!" in red.
+* **/check** (operators): pick Inventory or Ender Chest, then a player (heads, paged), then a read-only view. The Refresh button reloads it. Only online players can be checked.
+* **Admins** (`/knight admin add|remove|list <player>`, operators only): an admin is a real operator, so every command works, except /gamemode (blocked for admins). No OP chat message is shown. Instead "[ADMIN]" appears before their name in chat, the tab list and name tags. The rank is saved and re-applied on every join. Removing an admin also removes operator status.
+
+Limitations: admins are listed in the server's ops list (that is how full access works). Dragging netherite into armour slots is caught by the 0.5-second sweep rather than before it lands. /inventorycheck is not part of this plugin; it lives in KnightSMPAdminTools.
 
 ## What's new in 2.1.0
 * **/settings** (every player): a dark chest menu with one icon per setting plus a green/red state tile. Saved per player UUID (table `player_settings`), re-applied at every login. Built from a registry, so a new setting is one small class. Included: **Mob Spawn** and **Payment Popup** (same preference as /payanim).
@@ -33,7 +49,11 @@ Limitation: vanilla clients cannot draw custom images or big graphics without a 
 | `/money` `/money <player>` `/pay <player> <amount>` `/baltop` `/payanim [on/off]` | Balance, wallet menu, payments, richest players, payment popup on/off |
 | `/stat [player]` | Statistics menu |
 | `/settings` | Your personal settings (Mob Spawn, Payment Popup) |
-| `/tps` | Teleport to 791, 73, 609 |
+| `/tps` | Teleport to the /settps destination (default 791, 73, 609) |
+| `/settps` | Operators: set the /tps destination to your position |
+| `/anti` | Operators: Anti-Netherite Mode switch |
+| `/check` | Operators: read-only look at a player's inventory or Ender Chest |
+| `/knight admin add/remove/list <player>` | Operators: manage admins |
 | `/reset` | OP only: reset money and bounty (everyone or one player) |
 | `/shop` `/shopkits` `/sell` `/bounty` | Shop, kit shop, market, bounty leaderboard |
 | `/sethome` `/home` `/deletehome` | Home (one per player) |

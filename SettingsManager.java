@@ -59,10 +59,10 @@ public final class SettingsManager {
         // --- Mob Spawn: PER PLAYER, not server-wide. Paper's Player#setAffectsSpawning controls whether THIS player counts
         // when the server decides where natural mobs spawn. Closed = you no longer attract natural spawns; everyone else is unaffected.
         register(new Setting("mob-spawn", "Mob Spawn", Material.ZOMBIE_HEAD, true,
-                "Open: monsters can spawn naturally around you.",
-                "Closed: you stop attracting natural mob spawns.",
-                "Only affects YOU - other players are not changed.",
-                "Mobs still spawn near you if another player nearby", "has Mob Spawn open. Existing mobs stay.") {
+                "Open: mobs can spawn naturally around you.",
+                "Closed: no natural mobs spawn within",
+                "the configured radius around you (mob-spawn.radius).",
+                "Players who stay open are not changed.", "Existing mobs stay where they are.") {
             @Override public void apply(Player p, boolean open) { p.setAffectsSpawning(open); }
         });
 
@@ -76,6 +76,13 @@ public final class SettingsManager {
             }
             @Override public void cache(Account a, boolean open) { a.animOff = !open; }
         });
+    }
+
+    /** True if this player turned Mob Spawn off. */
+    public boolean mobSpawnClosed(Player p) {
+        Account a = plugin.economy.get(p);
+        Setting s = settings.get("mob-spawn");
+        return a != null && s != null && !s.isOpen(a);
     }
 
     public void register(Setting s) {

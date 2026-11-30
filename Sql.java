@@ -69,4 +69,11 @@ public final class Sql {
     public static final String RESET_ONE = "UPDATE accounts SET dollars=?, bounty=0 WHERE uuid=?";
     public static final String RESET_LIST = "SELECT uuid,name,dollars,bounty FROM accounts ORDER BY name COLLATE NOCASE LIMIT ?";
     public static final String ADMIN_LOG_INSERT = "INSERT INTO admin_log(ts,admin_uuid,admin_name,action,target,detail) VALUES(?,?,?,?,?,?)";
+
+    public static final String CREATE_ADMINS = "CREATE TABLE IF NOT EXISTS admins (uuid TEXT PRIMARY KEY, name TEXT NOT NULL)";
+    public static final String ADMIN_UPSERT = "INSERT OR REPLACE INTO admins(uuid,name) VALUES(?,?)";
+    public static final String ADMIN_DELETE = "DELETE FROM admins WHERE uuid=?";
+    public static final String ADMIN_ALL = "SELECT uuid,name FROM admins";
+    public static final String META_GET = "SELECT v FROM meta WHERE k=?";
+    public static final String META_SET = "INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)";
 }

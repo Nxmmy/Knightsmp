@@ -1,3 +1,4 @@
+schema: 2
 # Enchantment books. One book per enchantment per level is generated from the server's enchantment registry,
 # so every enchantment the server supports is sold. price(level) = base x (1 + per-level-factor x (level-1)).
 # Tiers by how the book is obtained: common (enchanting table / cheap villager trade) $12-30, uncommon $32-70,

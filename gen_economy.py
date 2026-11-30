@@ -220,7 +220,7 @@ cats = {  # id -> (name, icon, description)
     "combat": ("Combat", "DIAMOND_SWORD", ["&7Armor sets, weapons and free armor trims."]),
     "tools": ("Tools", "IRON_PICKAXE", ["&7Tools and utility items."]),
     "food": ("Food", "COOKED_BEEF", ["&7Keep your hunger bar full."]),
-    "redstone": ("Redstone: Component", "REDSTONE", ["&7Every Survival-obtainable redstone component."]),
+    "redstone": ("Redstone Components", "REDSTONE_TORCH", ["&7Every Survival-obtainable redstone component."]),
     "stone": ("Blocks: Stone & Bricks", "STONE_BRICKS", ["&7Stone, bricks, deepslate, sandstone."]),
     "woodblocks": ("Blocks: Wood", "OAK_PLANKS", ["&7Planks, stairs, slabs, doors, fences, signs."]),
     "colored": ("Blocks: Colored & Glass", "CYAN_CONCRETE", ["&7Wool, concrete, terracotta, glass, banners, beds."]),
@@ -262,7 +262,9 @@ for cid in order:
             shop += f"      - {{set: [{pieces}], name: \"{nm}\", icon: {tier}_CHESTPLATE, price: {price}" + (", optional: true" if opt else "") + "}\n"
         for m, a, p in COMBAT: shop += fmt_item(m, a, p) + "\n"
     elif cid == "redstone":
-        shop += "    items: []\n"
+        # explicit, always visible (does not depend on blocks.yml); dust is sold by /sell, so it is not repeated here
+        rs_rows = [(m, pack, max(1, round(unit * pack))) for m, (unit, pack, _note) in REDSTONE_DERIVATION.items() if m != "REDSTONE"]
+        shop += "    items:\n" + "\n".join(fmt_item(m, a, p) for m, a, p in rs_rows) + "\n"
     elif rows is not None:
         shop += "    items:\n" + "\n".join(fmt_item(m, a, p) for m, a, p in rows) + "\n"
     else:
@@ -383,3 +385,8 @@ for cid, (name, icon, items) in MARKET.items():
 open(os.path.join(OUT, "market.yml"), "w").write(mt)
 json.dump({"market": report}, open("/tmp/market_report.json", "w"))
 print("generated into", OUT, "| rules:", len(R))
+# SCHEMA_STAMP: every data file starts with the schema version; the plugin refreshes servers whose copy is older.
+for _f in ("shop.yml", "kits.yml", "market.yml", "blocks.yml", "enchants.yml", "potions.yml"):
+    _p = os.path.join(OUT, _f)
+    _t = open(_p).read()
+    if not _t.startswith("schema:"): open(_p, "w").write("schema: 2\n" + _t)

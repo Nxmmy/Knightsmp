@@ -20,6 +20,13 @@ home:
   cancel-on-damage: true
   block-in-combat: true     # /home is refused (and a countdown cancelled) while combat-tagged
 
+mob-spawn:                  # /settings > Mob Spawn: Closed stops natural mob spawns near that player
+  enabled: true
+  radius: 64                # blocks (horizontal) around a Closed player where natural spawns are cancelled
+
+admin:
+  badge: "&c&l[ADMIN]&r "   # shown before an admin's name in chat, tab list and name tags
+
 tps:                        # /tps = the server's one general teleport: fixed coordinates, same rules as /home
   world: ""                 # empty = the main world; otherwise a world folder name
   x: 791
@@ -139,6 +146,23 @@ messages:
   reset-failed: "&cReset failed - nothing was changed. See the console."
   reset-done: "&aReset complete: money and bounty of &f%target% &awere reset (%count% accounts)."
   reset-notice: "&cAn admin reset your money and bounty."
+  # /settps, /anti, /check, admins
+  settps-done: "&a/tps is now set to &f%coords% &7(%world%)."
+  settps-failed: "&cCould not save the /tps destination - nothing was changed."
+  settps-invalid: "&cYou cannot set /tps to this location."
+  anti-set-on: "&c&lAnti-Netherite Mode is ON. &7Netherite armour, tools and weapons are removed from everyone."
+  anti-set-off: "&aAnti-Netherite Mode is OFF."
+  anti-unequipped: "&c&lAnti-Netherite Mode is On! &7Your Netherite Utilities & Protection will be unequipped!"
+  anti-ender: "&cYour Inventory is Full! &7Putting your Netherite Utilities & Protection into your Ender Chest!"
+  anti-ender-full: "&cYour Ender Chest is full too - your Netherite items were dropped at your feet."
+  anti-attempt: "&cNetherite Attempt Logged. Notifying the admin."
+  anti-admin-alert: "&c&l%player% is Trying to wear Netherite!"
+  gamemode-locked: "&cGamemode is locked for admins."
+  check-offline: "&cThat player is no longer online."
+  admin-added: "&a%player% is now an admin."
+  admin-removed: "&7%player% is no longer an admin."
+  admin-none: "&7There are no admins yet."
+  rank-failed: "&cCould not change the admin list - nothing was changed."
   # /tps
   tps-world: "&cThe destination world is not available right now."
   tps-combat: "&cYou cannot use /tps while in combat!"

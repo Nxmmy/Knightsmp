@@ -17,7 +17,7 @@ def check(name, cond, detail=""):
 def new_db(path=None):
     path = path or tempfile.mktemp(suffix=".db")
     c = sqlite3.connect(path, isolation_level=None)
-    for k in ("CREATE_ACCOUNTS","CREATE_TX","CREATE_TX_INDEX","CREATE_SETTINGS","CREATE_ADMIN_LOG","CREATE_HOMES","CREATE_KITS","CREATE_MARKET","CREATE_META"): c.execute(SQL[k])
+    for k in ("CREATE_ACCOUNTS","CREATE_TX","CREATE_TX_INDEX","CREATE_ADMINS","CREATE_SETTINGS","CREATE_ADMIN_LOG","CREATE_HOMES","CREATE_KITS","CREATE_MARKET","CREATE_META"): c.execute(SQL[k])
     return c, path
 def add(c, name, dollars=0, bounty=0):
     u = str(uuid.uuid4()); c.execute(SQL["INSERT_ACCOUNT"], (u, name, dollars))
@@ -234,6 +234,19 @@ check("the audit log names the admin and the target for both resets", c.execute(
 check("running the global reset twice is harmless (idempotent) and never creates a negative balance", do_reset(c) == 3 and all(bal(c, u) == 0 for u in (ra, rb, rc)))
 check("reset can set a chosen amount instead of 0 (config reset.money-to) and records the right delta", (move(c, ra, 40, "TEST") and do_reset(c, ra, to=10) == 1 and bal(c, ra) == 10 and c.execute("SELECT delta FROM tx WHERE uuid=? AND type='ADMIN_RESET' ORDER BY id DESC LIMIT 1", (ra,)).fetchone()[0] == -30))
 check("the reset player list orders names case-insensitively and includes everyone known", [r[1] for r in c.execute(SQL["RESET_LIST"], (100,))] == ["alice", "bob", "carol"])
+
+print("== 3.00: admins, /settps, anti-netherite switch")
+c, path = new_db()
+c.execute(SQL["ADMIN_UPSERT"], ("aaaa", "Nxmmy")); c.execute(SQL["ADMIN_UPSERT"], ("aaaa", "NxmmyTheQueen"))
+check("granting admin twice keeps one row with the latest name", c.execute(SQL["ADMIN_ALL"]).fetchall() == [("aaaa", "NxmmyTheQueen")])
+c.execute(SQL["ADMIN_UPSERT"], ("bbbb", "helper")); c.execute(SQL["ADMIN_DELETE"], ("bbbb",))
+check("removing an admin deletes only that admin", c.execute(SQL["ADMIN_ALL"]).fetchall() == [("aaaa", "NxmmyTheQueen")])
+c.close(); c = sqlite3.connect(path, isolation_level=None)
+check("admin list survives a restart", c.execute(SQL["ADMIN_ALL"]).fetchall() == [("aaaa", "NxmmyTheQueen")])
+check("/settps destination is stored once (meta key 'tps') and replaced on each set", c.execute(SQL["META_SET"], ("tps", "world|791.5|73.0|609.5|0.0|0.0")).rowcount == 1 and c.execute(SQL["META_SET"], ("tps", "world_nether|1.0|2.0|3.0|0.0|0.0")).rowcount == 1 and c.execute(SQL["META_GET"], ("tps",)).fetchone()[0] == "world_nether|1.0|2.0|3.0|0.0|0.0" and c.execute("SELECT COUNT(*) FROM meta WHERE k='tps'").fetchone()[0] == 1)
+c.close(); c = sqlite3.connect(path, isolation_level=None)
+check("the saved /tps destination survives a restart", c.execute(SQL["META_GET"], ("tps",)).fetchone()[0] == "world_nether|1.0|2.0|3.0|0.0|0.0")
+check("anti-netherite switch: off by default, on and off are saved (meta 'anti-netherite')", c.execute(SQL["META_GET"], ("anti-netherite",)).fetchone() is None and c.execute(SQL["META_SET"], ("anti-netherite", "on")).rowcount == 1 and c.execute(SQL["META_GET"], ("anti-netherite",)).fetchone()[0] == "on" and c.execute(SQL["META_SET"], ("anti-netherite", "off")).rowcount == 1 and c.execute(SQL["META_GET"], ("anti-netherite",)).fetchone()[0] == "off")
 
 print("== homes persist")
 c, path = new_db(); hu = add(c, "homer", 150)

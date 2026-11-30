@@ -53,6 +53,9 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; }
                 dev.knightsmp.mods.gui.ResetMenu.show(plugin, p);
             }
+            case "check" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.CheckChoiceMenu(plugin, p).open(); }
+            case "anti" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.AntiMenu(plugin, p).open(); }
+            case "settps" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } plugin.spawn.setTps(p, ok -> { }); }
             case "tps" -> { Player p = player(sender); if (p != null) plugin.spawn.tps(p); }
             case "settings" -> { Player p = player(sender); if (p != null) new dev.knightsmp.mods.gui.SettingsMenu(plugin, p).open(); }
             case "stat" -> stat(sender, a);
@@ -214,7 +217,33 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 else if (a[1].equalsIgnoreCase("refresh")) { plugin.market.refresh(true); plugin.send(s, "market-forced"); }
                 else plugin.send(s, "usage", "%usage%", "/knight market <reload/refresh>");
             }
+            case "admin" -> admin(s, a);
             default -> plugin.send(s, "usage", "%usage%", usage);
+        }
+    }
+
+    // ---------- /knight admin ----------
+    private void admin(CommandSender s, String[] a) {
+        if (!perm(s, "knightsmp.admin")) return;
+        if (a.length < 2) { plugin.send(s, "usage", "%usage%", "/knight admin <add/remove/list> [player]"); return; }
+        switch (a[1].toLowerCase(Locale.ROOT)) {
+            case "list" -> {
+                List<dev.knightsmp.mods.admin.AdminManager.Admin> list = plugin.admins.list();
+                if (list.isEmpty()) plugin.send(s, "admin-none");
+                for (var x : list) s.sendMessage(Text.c("&c[ADMIN]&r " + x.name()));
+            }
+            case "add", "remove" -> {
+                if (a.length < 3) { plugin.send(s, "usage", "%usage%", "/knight admin " + a[1] + " <player>"); return; }
+                OfflinePlayer op = resolve(a[2]);
+                if (op == null) { plugin.send(s, "player-not-found"); return; }
+                final String name = op.getName() != null ? op.getName() : a[2];
+                java.util.function.Consumer<Boolean> done = ok -> {
+                    if (!ok) plugin.send(s, "rank-failed");
+                    else plugin.send(s, a[1].equalsIgnoreCase("add") ? "admin-added" : "admin-removed", "%player%", name);
+                };
+                if (a[1].equalsIgnoreCase("add")) plugin.admins.add(op, done); else plugin.admins.remove(op, done);
+            }
+            default -> plugin.send(s, "usage", "%usage%", "/knight admin <add/remove/list> [player]");
         }
     }
 
@@ -232,7 +261,9 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 else if (a.length == 2) players(pool);
             }
             case "knight" -> {
-                if (a.length == 1) pool.addAll(List.of("reload", "setbounty", "resetbounty", "market"));
+                if (a.length == 1) pool.addAll(List.of("reload", "setbounty", "resetbounty", "market", "admin"));
+                else if (a.length == 2 && a[0].equalsIgnoreCase("admin")) pool.addAll(List.of("add", "remove", "list"));
+                else if (a.length == 3 && a[0].equalsIgnoreCase("admin")) players(pool);
                 else if (a.length == 2 && a[0].equalsIgnoreCase("market")) pool.addAll(List.of("reload", "refresh"));
                 else if (a.length == 2) players(pool);
             }

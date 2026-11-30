@@ -1,3 +1,4 @@
+schema: 2
 # Dynamic selling market - all payouts in Dollars ($).
 # price = BASE payout per `bundle` units = shop value x 0.35 (min $1). On refresh each item rolls UP/DOWN and its price is multiplied (x0.4 - x2.0),
 # so even a x2.0 day pays well below the shop's buy price: buying and re-selling can never make money.

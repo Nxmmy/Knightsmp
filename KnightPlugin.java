@@ -43,14 +43,22 @@ public final class KnightPlugin extends JavaPlugin {
     public StatsManager stats;
     public PaymentFx fx;
     public SettingsManager settings;
+    public dev.knightsmp.mods.admin.AdminManager admins;
+    public dev.knightsmp.mods.anti.AntiNetheriteManager anti;
     public ResetManager reset;
     private volatile boolean shuttingDown;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        for (String f : new String[]{"shop.yml", "kits.yml", "market.yml"})
-            if (!new File(getDataFolder(), f).exists()) saveResource(f, false);
+        // Add any NEW keys from the bundled config.yml (existing values are kept untouched).
+        try (java.io.InputStream in = getResource("config.yml")) {
+            if (in != null) getConfig().setDefaults(YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)));
+        } catch (java.io.IOException e) { getLogger().warning("Could not read bundled config.yml defaults: " + e.getMessage()); }
+        getConfig().options().copyDefaults(true);
+        saveConfig();
+        for (String f : new String[]{"shop.yml", "kits.yml", "market.yml", "blocks.yml", "enchants.yml", "potions.yml"})
+            ensureDataFile(f);
 
         db = new Database(this);
         try { db.open(); }
@@ -68,6 +76,8 @@ public final class KnightPlugin extends JavaPlugin {
         stats = new StatsManager(this);
         fx = new PaymentFx(this);
         settings = new SettingsManager(this);
+        admins = new dev.knightsmp.mods.admin.AdminManager(this);
+        anti = new dev.knightsmp.mods.anti.AntiNetheriteManager(this);
         reset = new ResetManager(this);
         bounty = new BountyManager(this);
         shop = new ShopManager(this);
@@ -77,6 +87,9 @@ public final class KnightPlugin extends JavaPlugin {
         shop.load();
         kits.load();
         market.load();
+        try { admins.load(); anti.load(); spawn.load(); }
+        catch (Exception e) { getLogger().log(Level.SEVERE, "Could not load admin, anti-netherite or /tps settings", e); }
+        anti.start();
 
         getServer().getPluginManager().registerEvents(new Listeners(this), this);
         Commands cmds = new Commands(this);
@@ -103,11 +116,32 @@ public final class KnightPlugin extends JavaPlugin {
         if (combat != null) combat.stop();
         if (fx != null) fx.shutdown();
         if (countdown != null) countdown.shutdown();
+        if (anti != null) anti.shutdown();
         if (stats != null) stats.shutdown();     // saves playtime before the database closes
         if (hud != null) hud.shutdown();
         if (bounty != null) bounty.shutdown();
         if (economy != null) economy.shutdown(); // finishes any in-flight transaction before the database closes
         if (db != null) db.close();
+    }
+
+    /**
+     * Makes sure a shop/economy data file exists and is current. A missing file is created. An older file (lower 'schema:'
+     * than the one bundled in this version) is moved aside to <name>.old-<time> and replaced, so the new categories and
+     * prices really reach the server. Nothing is deleted, and the old file can be copied back by hand.
+     */
+    private void ensureDataFile(String name) {
+        File file = new File(getDataFolder(), name);
+        int bundled = 0;
+        try (java.io.InputStream in = getResource(name)) {
+            if (in != null) bundled = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getInt("schema", 1);
+        } catch (java.io.IOException e) { getLogger().warning("Could not read bundled " + name + ": " + e.getMessage()); }
+        if (!file.exists()) { saveResource(name, false); return; }
+        int current = YamlConfiguration.loadConfiguration(file).getInt("schema", 1);
+        if (current >= bundled) return;
+        File old = new File(getDataFolder(), name + ".old-" + System.currentTimeMillis());
+        if (!file.renameTo(old)) { getLogger().warning("Could not back up " + name + "; keeping the existing file. Delete it to get the new defaults."); return; }
+        saveResource(name, false);
+        getLogger().warning("Updated " + name + " to the new defaults (schema " + current + " -> " + bundled + "). Your old file was kept as " + old.getName() + " - copy any prices you changed back into the new file.");
     }
 
     public boolean isStopping() { return shuttingDown || Bukkit.isStopping(); }

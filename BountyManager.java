@@ -207,12 +207,12 @@ public final class BountyManager {
 
     private void decorate(Player p) {
         for (Scoreboard sb : allBoards()) { Team t = team(sb); if (!t.hasEntry(p.getName())) t.addEntry(p.getName()); }
-        p.playerListName(Text.c(plugin.getConfig().getString("wanted-role.display", "") + " &r" + p.getName()));
+        p.playerListName(Text.c(plugin.admins.badge(p) + plugin.getConfig().getString("wanted-role.display", "") + " &r" + p.getName()));
     }
     private void strip(UUID id, String name) {
         if (name != null) for (Scoreboard sb : allBoards()) { Team t = team(sb); if (t.hasEntry(name)) t.removeEntry(name); }
         Player p = Bukkit.getPlayer(id);
-        if (p != null) p.playerListName(null);
+        if (p != null) p.playerListName(plugin.admins.isAdmin(p) ? Text.c(plugin.admins.badge(p) + p.getName()) : null);
     }
     private void runCommands(String path, String name) {
         if (name == null) return;
@@ -225,6 +225,8 @@ public final class BountyManager {
         refreshRole();
     }
     public void shutdown() { if (wantedId != null) strip(wantedId, wantedName); }
+
+    public boolean isWanted(Player p) { return wantedId != null && wantedId.equals(p.getUniqueId()); }
 
     // ---------- admin ----------
     public void setBounty(Account a, long amount, java.util.function.Consumer<Boolean> done) {

@@ -1,3 +1,4 @@
+schema: 2
 # General shop - all prices in Dollars ($).  A price is for the WHOLE pack shown (amount).
 # Hand-priced items live here. Blocks/plants/redstone etc. are priced by the rules in blocks.yml (every obtainable block the server knows),
 # enchantment books by enchants.yml and potions by potions.yml. Prices marked EXACT in README come straight from the owner's specification.
@@ -163,11 +164,38 @@ categories:
       - {material: TROPICAL_FISH, amount: 4, price: 10}
       - {material: PUFFERFISH, amount: 4, price: 16}
   redstone:
-    name: "Redstone: Component"
-    icon: REDSTONE
+    name: "Redstone Components"
+    icon: REDSTONE_TORCH
     description: ["&7Every Survival-obtainable redstone component."]
     exclude-sold: true
-    items: []
+    items:
+      - {material: REDSTONE_TORCH, amount: 4, price: 11}
+      - {material: LEVER, amount: 8, price: 3}
+      - {material: REDSTONE_BLOCK, price: 25}
+      - {material: REPEATER, amount: 2, price: 21}
+      - {material: COMPARATOR, price: 13}
+      - {material: OBSERVER, amount: 2, price: 19}
+      - {material: PISTON, amount: 2, price: 16}
+      - {material: STICKY_PISTON, amount: 2, price: 31}
+      - {material: DROPPER, amount: 2, price: 9}
+      - {material: DISPENSER, amount: 2, price: 17}
+      - {material: HOPPER, price: 23}
+      - {material: TARGET, price: 18}
+      - {material: TRIPWIRE_HOOK, amount: 2, price: 4}
+      - {material: DAYLIGHT_DETECTOR, price: 10}
+      - {material: REDSTONE_LAMP, amount: 2, price: 42}
+      - {material: NOTE_BLOCK, amount: 2, price: 8}
+      - {material: CRAFTER, price: 35}
+      - {material: TRAPPED_CHEST, amount: 2, price: 8}
+      - {material: RAIL, amount: 16, price: 24}
+      - {material: POWERED_RAIL, amount: 8, price: 29}
+      - {material: DETECTOR_RAIL, amount: 8, price: 39}
+      - {material: ACTIVATOR_RAIL, amount: 8, price: 38}
+      - {material: SLIME_BLOCK, price: 56}
+      - {material: HONEY_BLOCK, price: 20}
+      - {material: LIGHTNING_ROD, price: 4}
+      - {material: SCULK_SENSOR, price: 40}
+      - {material: CALIBRATED_SCULK_SENSOR, price: 63}
   stone:
     name: "Blocks: Stone & Bricks"
     icon: STONE_BRICKS

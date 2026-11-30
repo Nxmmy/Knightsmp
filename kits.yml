@@ -1,3 +1,4 @@
+schema: 2
 # Kits - prices in Dollars ($). price 0 = free. cooldown-seconds 0 = no cooldown.
 # Prices are EXACT from the server owner's specification: Starter free, Beginner $75, Intermediate $150, Advanced $1,500, Endgame $5,000.
 # Items whose material does not exist on this server version (e.g. spears) are skipped with a console warning.

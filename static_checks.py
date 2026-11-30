@@ -220,7 +220,7 @@ check("every Blocks/Redstone category skips items that /sell already handles (ex
 check("the real /sell registry (market.yml) is read before the Blocks list is generated", "soldMaterials()" in java["ShopManager.java"] and "dedupe.contains(cat) && sold.contains(mat)" in java["ShopManager.java"] and "market.yml" in java["ShopManager.java"])
 sold = {i["material"] for c in y["market.yml"]["categories"].values() for i in c["items"]}
 explicit_in_blocks = {c: [i["material"] for i in shop[c]["items"] if "material" in i] for c in BLOCKCATS}
-check("nothing is hand-listed in a Blocks/Redstone category (so nothing can duplicate /sell); Redstone Dust stays available in the Ores shop only", all(not v for v in explicit_in_blocks.values()) and rule_for("REDSTONE") is None)
+check("no Blocks/Redstone explicit item is also sold by /sell (dust is only in Ores)", not [m for v in explicit_in_blocks.values() for m in v if m in sold] and rule_for("REDSTONE") is None)
 check("no 'item: true' rule feeds a Blocks/Redstone category, so no standalone items (diamond, iron ingot, redstone dust...) ever appear in them", not [r for r in bl["rules"] if r["category"] in BLOCKCATS and r.get("item")])
 check("Blocks/Redstone rules never match non-block ingots/gems/dusts by name", not [n for n in ("DIAMOND", "IRON_INGOT", "GOLD_INGOT", "COPPER_INGOT", "EMERALD", "COAL", "LAPIS_LAZULI", "QUARTZ", "NETHERITE_INGOT", "REDSTONE") if rule_for(n) and rule_for(n)["category"] in BLOCKCATS])
 dup_removed = sorted(n for n in U if n in sold and rule_for(n) and rule_for(n)["category"] in BLOCKCATS)
@@ -259,7 +259,7 @@ check("no item is listed twice in hand-written categories", dups == [], str(dups
 
 print("== 2.1.0: shop categories")
 check("the category 'Blocks: Utility & Decor' is gone: not in shop.yml, no rule feeds it, no items, no menu entry", "utility" not in shop and "Utility" not in res["shop.yml"] and not [r for r in bl["rules"] if r["category"] == "utility"])
-check("a category named exactly 'Redstone: Component' exists once (it replaced the old Redstone entry, no duplicate category)", [c["name"] for c in shop.values()].count("Redstone: Component") == 1 and "Redstone" not in [c["name"] for c in shop.values()])
+check("a category named exactly 'Redstone Components' exists once (no duplicate category)", [c["name"] for c in shop.values()].count("Redstone Components") == 1 and "Redstone" not in [c["name"] for c in shop.values()])
 check("unrelated categories were preserved (Ores, Combat, Tools, Food, Stone, Wood, Colored, Metal, Nether & End, 5 Nature, Enchantments, Potions, Misc)", len(shop) == 18 and {"ores", "combat", "tools", "food", "stone", "woodblocks", "colored", "metal", "nether_end", "nature_wood", "nature_leaves", "nature_plants", "nature_crops", "nature_terrain", "enchantments", "potions", "misc"} <= set(shop))
 check("no empty category is shown (ShopManager drops categories with no items)", "if (list.isEmpty()) continue;" in java["ShopManager.java"])
 check("the shop's /sell registry check still protects Redstone: Component (exclude-sold) and rule items never repeat anything /sell buys", shop["redstone"].get("exclude-sold") is True)
@@ -305,5 +305,42 @@ check("/stat is unchanged in scope: money, kills, deaths, playtime, streaks and 
 check("duplicate counting is prevented: a death is counted once until respawn; kills count only inside the committed bounty transaction", "deathCounted.add(" in java["StatsManager.java"] and "onRespawn" in java["Listeners.java"] and "Sql.KILLS_ADD" in java["BountyManager.java"])
 check("project version is 2.1.0", 'version = "2.1.0"' in res["build.gradle.kts"])
 check("new settings/menus honour gui.fill-empty-slots (optional) while keeping the dark theme by default", cfg["gui"]["fill-empty-slots"] is True and "gui.fill-empty-slots" in java["Menu.java"])
+
+
+print("== 2.1.1 fixes: Redstone reaches the shop, data files reach the server, Mob Spawn enforced")
+kp=java["KnightPlugin.java"]
+check("every data file the shop/market reads is copied to the server (blocks, enchants and potions were missing before)", all(f'"{f}"' in kp for f in ("shop.yml","kits.yml","market.yml","blocks.yml","enchants.yml","potions.yml")))
+check("each data file carries a schema version and an out-of-date server file is refreshed (old one kept as .old-<time>)", all(res[f].startswith("schema:") for f in ("shop.yml","kits.yml","market.yml","blocks.yml","enchants.yml","potions.yml")) and "ensureDataFile" in kp and "renameTo(old)" in kp and "current >= bundled" in kp)
+check("new config keys reach existing servers (bundled config is set as defaults and copied in)", "copyDefaults(true)" in kp and "setDefaults(" in kp)
+check("the Redstone category has rules that feed it (so it is not empty)", len([r for r in bl["rules"] if r["category"] == "redstone"]) >= 30)
+check("Mob Spawn Closed really stops natural spawns near that player (CreatureSpawnEvent NATURAL, radius from config)", "CreatureSpawnEvent" in java["Listeners.java"] and "SpawnReason.NATURAL" in java["Listeners.java"] and "mobSpawnClosed(p)" in java["Listeners.java"] and "mob-spawn.radius" in java["Listeners.java"])
+check("Mob Spawn still uses Paper's per-player flag as well, re-applied on every login", "setAffectsSpawning(open)" in java["SettingsManager.java"] and "applyAll(p)" in java["Listeners.java"])
+check("the mob-spawn radius and toggle exist in config.yml", cfg["mob-spawn"]["radius"] == 64 and cfg["mob-spawn"]["enabled"] is True)
+
+
+print("== 3.00: /settps, /anti, /check, admins, Redstone Components")
+cmdsrc=java["Commands.java"]
+check("/settps, /anti and /check are registered in plugin.yml with handlers in Commands.java", {"settps","anti","check"} <= cmds and all(f'case "{c}"' in cmdsrc for c in ("settps","anti","check")))
+for c in ("settps","anti","check"):
+    seg=cmdsrc[cmdsrc.index(f'case "{c}"'):cmdsrc.index(f'case "{c}"')+260]
+    check(f"/{c} is operator-only in code (real OP status, not only a hidden command)", "p.isOp()" in seg and "no-permission" in seg)
+check("/settps saves the ADMIN's own position (player location, not coordinates typed in) and stores it in the database", "admin.getLocation()" in java["SpawnManager.java"] and "Sql.META_SET, KEY, value" in java["SpawnManager.java"])
+check("/settps refuses unsafe positions and reports success only after the save", "settps-invalid" in java["SpawnManager.java"] and "settps-done" in java["SpawnManager.java"] and java["SpawnManager.java"].index("META_SET") < java["SpawnManager.java"].index("settps-done"))
+check("/tps uses the saved /settps destination, falling back to config.yml (791, 73, 609)", "saved != null" in java["SpawnManager.java"] and "getDouble(\"tps.x\", 791)" in java["SpawnManager.java"] and "spawn.load()" in java["KnightPlugin.java"])
+am=java["AntiNetheriteManager.java"]
+check("anti-netherite covers armour, offhand and held items and moves them to inventory, then Ender Chest, then the ground", all(x in am for x in ("setHelmet(null)","setItemInOffHand(null)","setItemInMainHand(null)","inv.addItem","getEnderChest().addItem","dropItemNaturally")))
+check("anti-netherite messages match the requested wording", all(x in res["config.yml"] for x in ("Anti-Netherite Mode is On!","Your Inventory is Full!","Netherite Attempt Logged","is Trying to wear Netherite!")))
+check("the admin alert is red (&c) and bold", '"&c&l%player% is Trying to wear Netherite!"' in res["config.yml"])
+check("wearing attempts are cancelled by click, shift-click, number-key swap and right-click, and sweep catches the rest", all(x in java["Listeners.java"] for x in ("onEquipClick","HOTBAR_SWAP","MOVE_TO_OTHER_INVENTORY","onEquipInteract","RIGHT_CLICK")) and "runTaskTimer(plugin, this::sweep, 10L, 10L)" in am)
+check("anti-netherite state is saved and restored after restart; on joins admins/players are unequipped", "anti-netherite" in am and "runTaskLater(plugin, () -> plugin.anti.unequip(p, true), 20L)" in java["Listeners.java"])
+check("admin rank: operator status (full access), [ADMIN] badge (no OP popup), stored and re-applied on join", "setOp(true)" in java["AdminManager.java"] and 'badge: "&c&l[ADMIN]&r "' in res["config.yml"] and "admins.onJoin(p)" in java["Listeners.java"] and "ADMIN_UPSERT" in java["AdminManager.java"])
+check("admins get full access except /gamemode (gamemode is cancelled for admins only)", "gamemode-locked" in java["Listeners.java"] and "isAdmin(p) && (gmLabel.equals(\"gamemode\")" in java["Listeners.java"])
+check("[ADMIN] badge shows in chat (displayName), tab list and name tag", "displayName(Text.c(shown))" in java["AdminManager.java"] and "playerListName(Text.c(shown))" in java["AdminManager.java"] and "admins.badge(p)" in java["BountyManager.java"])
+check("/check: operator-only, storage choice -> player picker (heads, paged) -> READ-ONLY view with every click cancelled", "ENDER_CHEST" in java["CheckChoiceMenu.java"] and "PagedMenu<Player>" in java["CheckPlayerMenu.java"] and "getEnderChest().getContents()" in java["ViewMenu.java"] and "e.setCancelled(true)" in java["Listeners.java"])
+check("/inventorycheck is NOT in this plugin (it belongs to KnightSMPAdminTools, which is not touched)", "inventorycheck" not in cmds and "inventorycheck" not in allj.lower())
+check("/anti is one toggle tile in a chest menu, and the switch really changes state (setOn saves then sets)", "plugin.anti.setOn(!on" in java["AntiMenu.java"] and "on = value" in am)
+check("Redstone Components: named exactly, with explicit always-visible items (not only rule-based)", shop["redstone"]["name"] == "Redstone Components" and len(shop["redstone"]["items"]) >= 20 and all("material" in i and i["price"] >= 1 for i in shop["redstone"]["items"]))
+check("Redstone Components has no duplicate of a /sell item (dust is only in Ores) and no item listed twice", "REDSTONE" not in [i["material"] for i in shop["redstone"]["items"]] and len({i["material"] for i in shop["redstone"]["items"]}) == len(shop["redstone"]["items"]))
+check("every data file is schema-stamped so existing servers refresh their shop", all(res[f].startswith("schema:") for f in ("shop.yml","kits.yml","market.yml","blocks.yml","enchants.yml","potions.yml")))
 
 print(f"\n{passed} passed, {failed} failed"); sys.exit(1 if failed else 0)
