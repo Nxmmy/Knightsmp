@@ -263,6 +263,7 @@ public final class BountyManager {
         if (p != null) {
             plugin.king.glow(p, false);
             plugin.king.removeCrown(p);
+            plugin.king.removeEffects(p);
             p.playerListName(plugin.admins.isAdmin(p) ? Text.c(plugin.admins.badge(p) + p.getName()) : null);
         }
     }
