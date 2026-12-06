@@ -132,7 +132,8 @@ public final class WaypointManager {
     }
 
     private void despawnText(Waypoint wp) {
-        for (Entity e : wp.world() == null ? List.of() : Bukkit.getWorld(wp.world()).getNearbyEntities(new Location(Bukkit.getWorld(wp.world()), wp.x(), wp.y(), wp.z()), 1, 1, 1)) {
+        for (Object o : wp.world() == null ? List.of() : Bukkit.getWorld(wp.world()).getNearbyEntities(new Location(Bukkit.getWorld(wp.world()), wp.x(), wp.y(), wp.z()), 1, 1, 1)) {
+            if (!(o instanceof Entity e)) continue;
             if (e instanceof TextDisplay td && td.getPersistentDataContainer().has(wpKey, PersistentDataType.STRING)
                     && wp.name().equals(td.getPersistentDataContainer().get(wpKey, PersistentDataType.STRING))) {
                 e.remove();
