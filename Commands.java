@@ -130,7 +130,17 @@ public final class Commands implements CommandExecutor, TabCompleter {
             case "sethome" -> { Player p = player(sender); if (p != null) plugin.home.setHome(p); }
             case "home" -> { Player p = player(sender); if (p != null) plugin.home.home(p); }
             case "deletehome" -> { Player p = player(sender); if (p != null) plugin.home.deleteHome(p); }
-            case "bounty", "hbounty" -> { Player p = player(sender); if (p != null) BountyMenu.show(plugin, p); }
+            case "bounty", "hbounty" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length >= 2 && a[0].equalsIgnoreCase("add")) {
+                    if (a.length != 3) { plugin.send(p, "usage", "%usage%", "/bounty add <player> <amount>"); return true; }
+                    long amt;
+                    try { amt = Long.parseLong(a[2]); } catch (NumberFormatException e) { plugin.send(p, "invalid-amount"); return true; }
+                    plugin.bounty.bountyAdd(p, a[1], amt, ok -> { if (!ok) plugin.send(p, "bounty-add-failed"); });
+                } else {
+                    BountyMenu.show(plugin, p);
+                }
+            }
             case "shop" -> {
                 Player p = player(sender); if (p == null) return true;
                 if (a.length >= 1 && a[0].equalsIgnoreCase("search")) {
@@ -374,6 +384,10 @@ public final class Commands implements CommandExecutor, TabCompleter {
         String cur = a.length == 0 ? "" : a[a.length - 1].toLowerCase(Locale.ROOT);
         switch (cmd.getName().toLowerCase(Locale.ROOT)) {
             case "pay", "money", "stat", "unaew", "unoffend", "rteam" -> { if (a.length == 1) players(pool); }
+            case "bounty" -> {
+                if (a.length == 1) pool.add("add");
+                else if (a.length == 2 && a[0].equalsIgnoreCase("add")) players(pool);
+            }
             case "offend" -> { if (a.length == 1) players(pool); else if (a.length == 2) pool.addAll(List.of("s", "m", "hr", "d")); }
             case "team" -> { if (a.length == 1) pool.addAll(List.of("accept", "decline", "disband")); }
             case "rtp" -> { if (a.length == 1) { players(pool); pool.addAll(List.of("accept", "decline")); } }

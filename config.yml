@@ -346,6 +346,10 @@ messages:
   bounty-blocked-ip: "&cNo bounty credit: same network as the victim."
   bounty-blocked-age: "&cNo bounty credit: one of the accounts is too new."
   bounty-set: "&7Bounty of &d%player% &7is now %bounty%&7."
+  bounty-add-sent: "&7You added &f%amount% &7bounty to &d%player%&7."
+  bounty-add-received: "&d%player% &7added &f%amount% &7to your bounty. Your bounty is now &f%bounty%&7."
+  bounty-add-failed: "&cCould not add bounty."
+  bounty-cap: "&c%player%'s bounty would exceed the maximum."
   wanted-gain-broadcast: "&d%player% &7is now %role%&7!"
   # shops
   shop-search-hint: "&7Use &f/shop search <item name> &7to find items."

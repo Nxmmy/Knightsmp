@@ -9,6 +9,7 @@ import dev.knightsmp.mods.storage.Sql;
 import dev.knightsmp.mods.util.Money;
 import dev.knightsmp.mods.util.Text;
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -285,6 +286,45 @@ public final class BountyManager {
     private String kingDisplay() { return plugin.getConfig().getString("king.display", "&e&l[THE KING]&r"); }
 
     public boolean isWanted(Player p) { return wantedId != null && wantedId.equals(p.getUniqueId()); }
+
+    /** /bounty add <player> <amount>: deduct dollars from sender, add bounty to target. */
+    public void bountyAdd(Player from, String targetName, long amount, java.util.function.Consumer<Boolean> done) {
+        Account fa = plugin.economy.get(from);
+        if (fa == null) { plugin.send(from, "db-error"); done.accept(false); return; }
+        if (amount <= 0 || amount > plugin.economy.max()) { plugin.send(from, "invalid-amount"); done.accept(false); return; }
+        if (fa.dollars < amount) { plugin.send(from, "pay-not-enough"); done.accept(false); return; }
+
+        OfflinePlayer target = Bukkit.getOfflinePlayerIfCached(targetName);
+        if (target == null) { plugin.send(from, "player-not-found"); done.accept(false); return; }
+
+        final String tid = target.getUniqueId().toString();
+        final long max = Math.max(0, plugin.getConfig().getLong("bounty.max-bounty", 1_000_000L));
+
+        plugin.economy.withAccount(target.getUniqueId(), ta -> {
+            if (ta.bounty + amount > max) {
+                plugin.send(from, "bounty-cap", "%player%", targetName);
+                done.accept(false);
+                return;
+            }
+            final String fid = fa.id.toString();
+            plugin.economy.commit("BOUNTY_ADD",
+                List.of(new Change(fa.id, -amount, target.getUniqueId(), "BOUNTY_ADD")),
+                c -> Database.run(c, Sql.BOUNTY_ADD, amount, tid) == 1,
+                () -> {
+                    fa.dollars -= amount;
+                    ta.bounty += amount;
+                    plugin.hud.touch(fa.id);
+                    plugin.hud.touch(target.getUniqueId());
+                    plugin.send(from, "bounty-add-sent", "%player%", targetName, "%amount%", Money.fmt(amount));
+                    Player tp = Bukkit.getPlayer(target.getUniqueId());
+                    if (tp != null) plugin.send(tp, "bounty-add-received", "%player%", from.getName(), "%amount%", Money.fmt(amount), "%bounty%", Money.fmt(ta.bounty));
+                },
+                ok -> done.accept(ok));
+        }, () -> {
+            plugin.send(from, "player-not-found");
+            done.accept(false);
+        });
+    }
 
     // ---------- admin ----------
     public void setBounty(Account a, long amount, java.util.function.Consumer<Boolean> done) {
