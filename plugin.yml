@@ -1,6 +1,6 @@
 name: ModsForKnightSMP
 prefix: Mods For KnightSMP
-version: '5.0.2'
+version: '5.0.3'
 main: dev.knightsmp.mods.KnightPlugin
 api-version: '26.3'
 authors: [KnightSMP]
