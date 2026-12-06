@@ -8,6 +8,7 @@ import dev.knightsmp.mods.gui.EconomyMenu;
 import dev.knightsmp.mods.gui.KitMenu;
 import dev.knightsmp.mods.gui.SellMenu;
 import dev.knightsmp.mods.gui.ShopMainMenu;
+import dev.knightsmp.mods.gui.ShopSearchMenu;
 import dev.knightsmp.mods.util.Money;
 import dev.knightsmp.mods.util.Text;
 import org.bukkit.Bukkit;

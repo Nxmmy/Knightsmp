@@ -21,7 +21,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
-import org.bukkit.Entity;
+import org.bukkit.entity.Entity;
 
 /** Floating text waypoints: /wp add, /wp list, /wp rename <old> <new>. Saved in SQLite. */
 public final class WaypointManager {
