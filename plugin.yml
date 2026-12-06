@@ -1,6 +1,6 @@
 name: ModsForKnightSMP
 prefix: Mods For KnightSMP
-version: '5.0.3'
+version: '5.0.4'
 main: dev.knightsmp.mods.KnightPlugin
 api-version: '26.3'
 authors: [KnightSMP]
@@ -29,7 +29,7 @@ commands:
   check: {description: Look at a player's inventory or Ender Chest (operators), usage: /check, permission: knightsmp.check}
   anti: {description: Anti-Netherite Mode switch (operators), usage: /anti, permission: knightsmp.anti}
   settps: {description: Set the /tps destination to your position (operators), usage: /settps, permission: knightsmp.settps}
-  reset: {description: Reset money and bounty (operators only), usage: /reset}
+  reset: {description: Reset money and bounty (operators only), usage: /reset, permission: knightsmp.admin.reset}
   tps: {description: Teleport to the server's fixed point, usage: /tps, permission: knightsmp.tps}
   settings: {description: Your personal settings, usage: /settings, permission: knightsmp.settings}
   stat: {description: Show your statistics, usage: "/stat [player]", permission: knightsmp.stat}
@@ -85,3 +85,4 @@ permissions:
       knightsmp.admin.money: true
       knightsmp.admin.setbounty: true
       knightsmp.admin.market: true
+      knightsmp.admin.reset: true
