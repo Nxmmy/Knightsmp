@@ -73,7 +73,7 @@ public final class KingManager {
         Player king = Bukkit.getPlayer(id);
         if (king == null) return;
         // Apply king potion effects: Strength II, Regeneration II
-        king.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 200, 1, false, false));
+        king.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 200, 1, false, false));
         king.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 1, false, false));
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getUniqueId().equals(id) || !viewer.getWorld().equals(king.getWorld())) continue;
@@ -92,7 +92,7 @@ public final class KingManager {
 
     /** Remove all king potion effects from a former king. */
     public void removeEffects(Player p) {
-        p.removePotionEffect(PotionEffectType.INCREASE_DAMAGE);
+        p.removePotionEffect(PotionEffectType.STRENGTH);
         p.removePotionEffect(PotionEffectType.REGENERATION);
         p.getPersistentDataContainer().remove(effectsKey);
     }

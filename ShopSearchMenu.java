@@ -9,6 +9,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import net.kyori.adventure.text.Component;
 
 import java.util.ArrayList;
@@ -20,7 +21,7 @@ public final class ShopSearchMenu extends Menu {
     private String query = "";
 
     public ShopSearchMenu(KnightPlugin plugin, Player player) {
-        super(plugin, player, "&5&lKnightSMP &8» &7Search", null);
+        super(plugin, player, 4, "&5&lKnightSMP &8» &7Search");
     }
 
     /** Set a search term (from /shop search <term>) and open the menu. */

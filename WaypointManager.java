@@ -16,9 +16,12 @@ import org.bukkit.persistence.PersistentDataType;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+
+import org.bukkit.Entity;
 
 /** Floating text waypoints: /wp add, /wp list, /wp rename <old> <new>. Saved in SQLite. */
 public final class WaypointManager {
@@ -129,7 +132,7 @@ public final class WaypointManager {
     }
 
     private void despawnText(Waypoint wp) {
-        for (org.bukkit.Entity e : wp.world() == null ? List.of() : Bukkit.getWorld(wp.world()).getNearbyEntities(new Location(Bukkit.getWorld(wp.world()), wp.x(), wp.y(), wp.z()), 1, 1, 1)) {
+        for (Entity e : wp.world() == null ? List.of() : Bukkit.getWorld(wp.world()).getNearbyEntities(new Location(Bukkit.getWorld(wp.world()), wp.x(), wp.y(), wp.z()), 1, 1, 1)) {
             if (e instanceof TextDisplay td && td.getPersistentDataContainer().has(wpKey, PersistentDataType.STRING)
                     && wp.name().equals(td.getPersistentDataContainer().get(wpKey, PersistentDataType.STRING))) {
                 e.remove();

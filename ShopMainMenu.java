@@ -33,6 +33,6 @@ public final class ShopMainMenu extends PagedMenu<Category> {
     @Override
     protected void extra() {
         // Search button at the bottom (slot 51)
-        set(51, Items.make(Material.SIGN, "&e&lSEARCH", "&7Type an item name to find it", "&7in the shop"), e -> go(new ShopSearchMenu(plugin, player)));
+        set(51, Items.make(Material.OAK_SIGN, "&e&lSEARCH", "&7Type an item name to find it", "&7in the shop"), e -> go(new ShopSearchMenu(plugin, player)));
     }
 }
