@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "dev.knightsmp"
-version = "5.0.4"
+version = "5.0.5"
 
 repositories {
     mavenCentral()
