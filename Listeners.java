@@ -34,6 +34,11 @@ public final class Listeners implements Listener {
     // ---------- account lifecycle ----------
     @EventHandler
     public void onPreLogin(AsyncPlayerPreLoginEvent e) {
+        long banned = plugin.offend.remaining(e.getUniqueId());
+        if (banned > 0) {
+            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, Text.c(plugin.raw("offend-kick", "%time%", dev.knightsmp.mods.fun.OffendManager.describe(banned))));
+            return;
+        }
         try { plugin.economy.loadBlocking(e.getUniqueId(), e.getName()); }
         catch (Exception ex) {
             plugin.getLogger().severe("Could not load account for " + e.getName() + ": " + ex.getMessage());
@@ -49,7 +54,8 @@ public final class Listeners implements Listener {
         plugin.stats.onJoin(p);
         plugin.settings.applyAll(p);        // re-applies saved per-player settings (e.g. Mob Spawn) after every login
         plugin.admins.onJoin(p);            // admins: operator status and [ADMIN] badge
-        if (plugin.anti.isOn()) Bukkit.getScheduler().runTaskLater(plugin, () -> plugin.anti.unequip(p, true), 20L);
+        plugin.king.onJoin(p);              // clears a leftover King glow
+        if (plugin.anti.isOn()) Bukkit.getScheduler().runTaskLater(plugin, () -> plugin.anti.clean(p), 20L);
         plugin.kits.giveStarter(p);
     }
 
@@ -70,6 +76,7 @@ public final class Listeners implements Listener {
         }
         plugin.combat.untag(p);
         plugin.countdown.cancelFor(p, null);
+        plugin.tp.onQuit(p);
         plugin.fx.onQuit(p);
         plugin.stats.onQuit(p);
         plugin.hud.detach(p);
@@ -80,6 +87,16 @@ public final class Listeners implements Listener {
         if (d instanceof Player p) return p;
         if (d instanceof Projectile pr && pr.getShooter() instanceof Player s) return s;
         return null;
+    }
+
+    /** Teammates (/rteam) cannot damage each other (config team.friendly-fire: false). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onTeamDamage(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof Player victim) || plugin.getConfig().getBoolean("team.friendly-fire", false)) return;
+        Entity d = e.getDamager();
+        Player attacker = d instanceof Player pl ? pl : (d instanceof Projectile pr && pr.getShooter() instanceof Player s ? s : null);
+        if (attacker == null || !plugin.teams.areTeammates(attacker.getUniqueId(), victim.getUniqueId())) return;
+        e.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -121,20 +138,102 @@ public final class Listeners implements Listener {
         }
     }
 
-    /** Anti-Netherite: cancels putting netherite armour on by clicking (cursor or shift-click or number-key swap). */
+    /**
+     * Anti-Netherite: cancels every inventory click that would put netherite on a player:
+     *  - placing it from the cursor into an armour slot or the offhand,
+     *  - swapping it in with a number key or the offhand key,
+     *  - shift-clicking an armour piece (vanilla auto-equips it, from the player's own inventory or from a chest).
+     * Taking armour OFF with a click is always allowed.
+     */
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEquipClick(org.bukkit.event.inventory.InventoryClickEvent e) {
         if (!plugin.anti.isOn() || !(e.getWhoClicked() instanceof Player p)) return;
         if (e.getView().getTopInventory().getHolder() instanceof dev.knightsmp.mods.gui.Menu) return;   // menus cancel their own clicks
-        org.bukkit.inventory.ItemStack incoming = e.getAction() == org.bukkit.event.inventory.InventoryAction.HOTBAR_SWAP
-                ? p.getInventory().getItem(e.getHotbarButton()) : e.getCursor();
-        boolean intoArmourSlot = e.getClickedInventory() instanceof org.bukkit.inventory.PlayerInventory
-                && (e.getSlotType() == org.bukkit.event.inventory.InventoryType.SlotType.ARMOR || e.getSlot() == 40)
-                && dev.knightsmp.mods.anti.AntiNetheriteManager.isGear(incoming);
-        boolean shiftIntoArmour = e.getAction() == org.bukkit.event.inventory.InventoryAction.MOVE_TO_OTHER_INVENTORY
-                && e.getClickedInventory() == e.getView().getTopInventory()
-                && dev.knightsmp.mods.anti.AntiNetheriteManager.isArmourPiece(e.getCurrentItem());
-        if (intoArmourSlot || shiftIntoArmour) { e.setCancelled(true); plugin.anti.attempt(p); }
+        boolean armourOrOffhandSlot = e.getClickedInventory() instanceof org.bukkit.inventory.PlayerInventory
+                && (e.getSlotType() == org.bukkit.event.inventory.InventoryType.SlotType.ARMOR || e.getSlot() == 40);
+
+        org.bukkit.inventory.ItemStack incoming = null;
+        switch (e.getAction()) {
+            case PLACE_ALL, PLACE_ONE, PLACE_SOME, SWAP_WITH_CURSOR -> incoming = e.getCursor();
+            case HOTBAR_SWAP -> {
+                int button = e.getHotbarButton();                                   // -1 = the offhand key
+                incoming = button >= 0 ? p.getInventory().getItem(button) : p.getInventory().getItemInOffHand();
+            }
+            case MOVE_TO_OTHER_INVENTORY -> {
+                boolean fromArmourSlot = armourOrOffhandSlot;                       // shift-click OFF an armour slot is allowed
+                if (!fromArmourSlot && dev.knightsmp.mods.anti.AntiNetheriteManager.isArmourPiece(e.getCurrentItem())) {
+                    e.setCancelled(true);
+                    plugin.anti.attempt(p);
+                }
+                return;
+            }
+            default -> { return; }
+        }
+        if (armourOrOffhandSlot && dev.knightsmp.mods.anti.AntiNetheriteManager.isGear(incoming)) {
+            e.setCancelled(true);
+            plugin.anti.attempt(p);
+        }
+    }
+
+    /** Anti-Netherite: dispensers cannot put netherite armour on players either. */
+    @EventHandler(ignoreCancelled = true)
+    public void onDispenseArmour(org.bukkit.event.block.BlockDispenseArmorEvent e) {
+        if (!plugin.anti.isOn() || !(e.getTargetEntity() instanceof Player p)) return;
+        if (!dev.knightsmp.mods.anti.AntiNetheriteManager.isArmourPiece(e.getItem())) return;
+        e.setCancelled(true);
+        plugin.anti.attempt(p);
+    }
+
+    /** Anti-Netherite 1.2.0: scrolling/pressing onto a netherite tool jumps to a hotbar slot without netherite instead. */
+    @EventHandler(ignoreCancelled = true)
+    public void onHeldChange(org.bukkit.event.player.PlayerItemHeldEvent e) {
+        if (!plugin.anti.isOn()) return;
+        Player p = e.getPlayer();
+        org.bukkit.inventory.PlayerInventory inv = p.getInventory();
+        if (!dev.knightsmp.mods.anti.AntiNetheriteManager.isGear(inv.getItem(e.getNewSlot()))) return;
+        e.setCancelled(true);                                   // stay on the previous slot ...
+        int prev = e.getPreviousSlot(), next = e.getNewSlot();
+        int step = (next > prev || (prev == 8 && next == 0)) ? 1 : -1;
+        int safe = dev.knightsmp.mods.anti.AntiNetheriteManager.safeSlot(inv, next, step);
+        if (safe >= 0 && safe != prev) Bukkit.getScheduler().runTask(plugin, () -> inv.setHeldItemSlot(safe));   // ... or go to the next safe one
+        plugin.anti.notice(p);
+    }
+
+    /** Anti-Netherite 1.2.0: netherite tools cannot be used - no clicking, hitting, mining or hand swapping with them. */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGearInteract(org.bukkit.event.player.PlayerInteractEvent e) {
+        if (!plugin.anti.holdingGear(e.getPlayer())) return;
+        e.setCancelled(true);
+        plugin.anti.notice(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGearHit(EntityDamageByEntityEvent e) {
+        if (!(e.getDamager() instanceof Player p) || !plugin.anti.holdingGear(p)) return;
+        e.setCancelled(true);
+        plugin.anti.notice(p);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGearBreak(org.bukkit.event.block.BlockBreakEvent e) {
+        if (!plugin.anti.holdingGear(e.getPlayer())) return;
+        e.setCancelled(true);
+        plugin.anti.notice(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGearDamageBlock(org.bukkit.event.block.BlockDamageEvent e) {
+        if (!plugin.anti.holdingGear(e.getPlayer())) return;
+        e.setCancelled(true);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onGearSwap(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
+        if (!plugin.anti.isOn()) return;
+        if (dev.knightsmp.mods.anti.AntiNetheriteManager.isGear(e.getMainHandItem()) || dev.knightsmp.mods.anti.AntiNetheriteManager.isGear(e.getOffHandItem())) {
+            e.setCancelled(true);
+            plugin.anti.notice(e.getPlayer());
+        }
     }
 
     /** Anti-Netherite: cancels right-clicking a netherite armour piece (vanilla equips it from the hand). */

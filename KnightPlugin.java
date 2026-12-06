@@ -45,6 +45,13 @@ public final class KnightPlugin extends JavaPlugin {
     public SettingsManager settings;
     public dev.knightsmp.mods.admin.AdminManager admins;
     public dev.knightsmp.mods.anti.AntiNetheriteManager anti;
+    public dev.knightsmp.mods.fun.AewManager aew;
+    public dev.knightsmp.mods.fun.OffendManager offend;
+    public dev.knightsmp.mods.fun.TeamManager teams;
+    public dev.knightsmp.mods.fun.CodeManager codes;
+    public dev.knightsmp.mods.fun.AnnounceManager announce;
+    public dev.knightsmp.mods.home.TpSystem tp;
+    public dev.knightsmp.mods.bounty.KingManager king;
     public ResetManager reset;
     private volatile boolean shuttingDown;
 
@@ -78,6 +85,13 @@ public final class KnightPlugin extends JavaPlugin {
         settings = new SettingsManager(this);
         admins = new dev.knightsmp.mods.admin.AdminManager(this);
         anti = new dev.knightsmp.mods.anti.AntiNetheriteManager(this);
+        aew = new dev.knightsmp.mods.fun.AewManager(this);
+        offend = new dev.knightsmp.mods.fun.OffendManager(this);
+        teams = new dev.knightsmp.mods.fun.TeamManager(this);
+        codes = new dev.knightsmp.mods.fun.CodeManager(this);
+        announce = new dev.knightsmp.mods.fun.AnnounceManager(this);
+        tp = new dev.knightsmp.mods.home.TpSystem(this);
+        king = new dev.knightsmp.mods.bounty.KingManager(this);
         reset = new ResetManager(this);
         bounty = new BountyManager(this);
         shop = new ShopManager(this);
@@ -87,9 +101,10 @@ public final class KnightPlugin extends JavaPlugin {
         shop.load();
         kits.load();
         market.load();
-        try { admins.load(); anti.load(); spawn.load(); }
+        try { admins.load(); anti.load(); spawn.load(); aew.load(); offend.load(); teams.load(); codes.load(); tp.load(); }
         catch (Exception e) { getLogger().log(Level.SEVERE, "Could not load admin, anti-netherite or /tps settings", e); }
         anti.start();
+        king.start();
 
         getServer().getPluginManager().registerEvents(new Listeners(this), this);
         Commands cmds = new Commands(this);
@@ -117,6 +132,7 @@ public final class KnightPlugin extends JavaPlugin {
         if (fx != null) fx.shutdown();
         if (countdown != null) countdown.shutdown();
         if (anti != null) anti.shutdown();
+        if (king != null) king.shutdown();
         if (stats != null) stats.shutdown();     // saves playtime before the database closes
         if (hud != null) hud.shutdown();
         if (bounty != null) bounty.shutdown();

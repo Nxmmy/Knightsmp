@@ -14,6 +14,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
 
@@ -98,7 +101,11 @@ public final class BountyManager {
 
         final long fReward = reward;
         final String vid = va.id.toString(), kid = ka.id.toString();
-        List<Change> changes = reward > 0 ? List.of(new Change(ka.id, reward, va.id, "BOUNTY")) : List.of();
+        // every valid kill pays the killer a flat Dollar reward on top of any bounty (money.kill-reward, default $150)
+        final long killReward = Math.max(0, Math.min(plugin.getConfig().getLong("money.kill-reward", 150), plugin.economy.cap() - ka.dollars - reward));
+        List<Change> changes = new ArrayList<>();
+        if (reward > 0) changes.add(new Change(ka.id, reward, va.id, "BOUNTY"));
+        if (killReward > 0) changes.add(new Change(ka.id, killReward, va.id, "KILL_REWARD"));
         kills.addLast(new Kill(killer.getUniqueId(), victim.getUniqueId(), System.currentTimeMillis()));
         prune();
 
@@ -120,11 +127,50 @@ public final class BountyManager {
                 plugin.send(victim, "bounty-reset", "%bounty%", Money.fmt(victimBounty));
                 if (fReward > 0) plugin.broadcast("bounty-claimed-broadcast", "%killer%", killer.getName(), "%victim%", victim.getName(), "%reward%", Money.fmt(fReward));
             }
+            if (killReward > 0) plugin.send(killer, "kill-reward", "%amount%", Money.fmt(killReward));
             plugin.hud.touch(ka.id);
             plugin.hud.touch(va.id);
+            pickPocket(killer, victim, ka, va);
+            debuff(killer);
             refreshRole();
             BountyMenu.refreshAll(plugin);
         });
+    }
+
+    /** Pick pocket: a kill has a chance (default 50%) to also move $1-$50 from the victim's balance to the killer. */
+    private void pickPocket(Player killer, Player victim, Account ka, Account va) {
+        if (!plugin.getConfig().getBoolean("pickpocket.enabled", true)) return;
+        if (java.util.concurrent.ThreadLocalRandom.current().nextDouble() >= plugin.getConfig().getDouble("pickpocket.chance", 0.5)) return;
+        long min = Math.max(1, plugin.getConfig().getLong("pickpocket.min", 1));
+        long maxAmount = Math.max(min, plugin.getConfig().getLong("pickpocket.max", 50));
+        long amount = Math.min(java.util.concurrent.ThreadLocalRandom.current().nextLong(min, maxAmount + 1), va.dollars);   // never more than the victim has
+        if (amount <= 0 || ka.dollars > plugin.economy.cap() - amount) return;
+        plugin.economy.commit("PICKPOCKET", List.of(new Change(va.id, -amount, ka.id, "PICKPOCKET_LOST"), new Change(ka.id, amount, va.id, "PICKPOCKET")), null, null, ok -> {
+            if (!ok) return;          // the victim spent it meanwhile: nothing is taken
+            plugin.send(killer, "pickpocket-got", "%amount%", Money.fmt(amount), "%player%", victim.getName());
+            if (victim.isOnline()) plugin.send(victim, "pickpocket-lost", "%amount%", Money.fmt(amount), "%player%", killer.getName());
+        });
+    }
+
+    private final java.util.Map<UUID, Deque<Long>> recentKills = new java.util.HashMap<>();   // server thread only
+
+    /** Killing sprees: N kills (default 3) inside the window (default 5 minutes) gives the killer a short debuff. */
+    private void debuff(Player killer) {
+        if (!plugin.getConfig().getBoolean("debuff.enabled", true)) return;
+        long window = Math.max(1, plugin.getConfig().getLong("debuff.window-seconds", 300)) * 1000L;
+        int need = Math.max(1, plugin.getConfig().getInt("debuff.kills", 3));
+        Deque<Long> q = recentKills.computeIfAbsent(killer.getUniqueId(), k -> new ArrayDeque<>());
+        long now = System.currentTimeMillis();
+        q.addLast(now);
+        while (!q.isEmpty() && now - q.peekFirst() > window) q.pollFirst();
+        if (q.size() < need) return;
+        q.clear();
+        int seconds = Math.max(1, plugin.getConfig().getInt("debuff.duration-seconds", 60));
+        int amp = Math.max(0, plugin.getConfig().getInt("debuff.amplifier", 0));
+        killer.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, seconds * 20, amp));
+        killer.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, seconds * 20, amp));
+        killer.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, seconds * 20, amp));
+        plugin.send(killer, "debuff-applied", "%seconds%", seconds);
     }
 
     private void prune() {
@@ -176,7 +222,8 @@ public final class BountyManager {
     private Team team(Scoreboard sb) {
         Team t = sb.getTeam(TEAM);
         if (t == null) t = sb.registerNewTeam(TEAM);
-        t.prefix(Text.c(plugin.getConfig().getString("wanted-role.display", "&5&lKnightSMP - WANTED #1") + " &r"));
+        t.prefix(Text.c(kingDisplay()));
+        t.color(NamedTextColor.YELLOW);                // the glow outline is yellow
         return t;
     }
 
@@ -199,7 +246,7 @@ public final class BountyManager {
             if (newTop != null) {
                 runCommands("wanted-role.on-gain-commands", wantedName);
                 if (plugin.getConfig().getBoolean("wanted-role.announce", true))
-                    plugin.broadcast("wanted-gain-broadcast", "%player%", wantedName, "%role%", plugin.getConfig().getString("wanted-role.display", ""));
+                    plugin.broadcast("wanted-gain-broadcast", "%player%", wantedName, "%role%", kingDisplay());
             }
         }
         if (wantedId != null) { Player p = Bukkit.getPlayer(wantedId); if (p != null) decorate(p); }
@@ -207,12 +254,17 @@ public final class BountyManager {
 
     private void decorate(Player p) {
         for (Scoreboard sb : allBoards()) { Team t = team(sb); if (!t.hasEntry(p.getName())) t.addEntry(p.getName()); }
-        p.playerListName(Text.c(plugin.admins.badge(p) + plugin.getConfig().getString("wanted-role.display", "") + " &r" + p.getName()));
+        p.playerListName(Text.c(plugin.admins.badge(p) + kingDisplay() + p.getName()));
+        plugin.king.glow(p, true);
     }
     private void strip(UUID id, String name) {
         if (name != null) for (Scoreboard sb : allBoards()) { Team t = team(sb); if (t.hasEntry(name)) t.removeEntry(name); }
         Player p = Bukkit.getPlayer(id);
-        if (p != null) p.playerListName(plugin.admins.isAdmin(p) ? Text.c(plugin.admins.badge(p) + p.getName()) : null);
+        if (p != null) {
+            plugin.king.glow(p, false);
+            plugin.king.removeCrown(p);
+            p.playerListName(plugin.admins.isAdmin(p) ? Text.c(plugin.admins.badge(p) + p.getName()) : null);
+        }
     }
     private void runCommands(String path, String name) {
         if (name == null) return;
@@ -225,6 +277,11 @@ public final class BountyManager {
         refreshRole();
     }
     public void shutdown() { if (wantedId != null) strip(wantedId, wantedName); }
+
+    /** The player who currently has the highest bounty (THE KING), or null. */
+    public UUID kingId() { return wantedId; }
+
+    private String kingDisplay() { return plugin.getConfig().getString("king.display", "&e&l[THE KING]&r"); }
 
     public boolean isWanted(Player p) { return wantedId != null && wantedId.equals(p.getUniqueId()); }
 

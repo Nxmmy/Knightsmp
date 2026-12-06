@@ -1,4 +1,4 @@
-schema: 2
+schema: 4
 # Dynamic selling market - all payouts in Dollars ($).
 # price = BASE payout per `bundle` units = shop value x 0.35 (min $1). On refresh each item rolls UP/DOWN and its price is multiplied (x0.4 - x2.0),
 # so even a x2.0 day pays well below the shop's buy price: buying and re-selling can never make money.
@@ -29,6 +29,17 @@ categories:
       - {material: KELP, bundle: 16, price: 2}
       - {material: SUGAR_CANE, bundle: 16, price: 2}
       - {material: CACTUS, bundle: 16, price: 2}
+      - {material: OAK_PLANKS, bundle: 32, price: 2}
+      - {material: OAK_WOOD, bundle: 16, price: 4}
+      - {material: SPRUCE_LEAVES, bundle: 32, price: 4}
+      - {material: BIRCH_LEAVES, bundle: 32, price: 4}
+      - {material: JUNGLE_LEAVES, bundle: 32, price: 4}
+      - {material: ACACIA_LEAVES, bundle: 32, price: 4}
+      - {material: DARK_OAK_LEAVES, bundle: 32, price: 4}
+      - {material: LEAF_LITTER, bundle: 16, price: 2}
+      - {material: DEAD_BUSH, bundle: 16, price: 2}
+      - {material: SEAGRASS, bundle: 16, price: 2}
+      - {material: DRIED_KELP, bundle: 16, price: 2}
   mining:
     name: Mining
     icon: IRON_PICKAXE
@@ -45,6 +56,8 @@ categories:
       - {material: EMERALD, bundle: 4, price: 5}
       - {material: QUARTZ, bundle: 16, price: 10}
       - {material: COPPER_INGOT, bundle: 16, price: 5}
+      - {material: DEEPSLATE, bundle: 64, price: 6}
+      - {material: COBBLED_DEEPSLATE, bundle: 64, price: 6}
   farming:
     name: Farming
     icon: WHEAT
@@ -83,3 +96,79 @@ categories:
       - {material: INK_SAC, bundle: 16, price: 6}
       - {material: NAUTILUS_SHELL, bundle: 1, price: 31}
       - {material: PRISMARINE_SHARD, bundle: 8, price: 11}
+      - {material: BUCKET, bundle: 1, price: 3}
+      - {material: BLAZE_POWDER, bundle: 8, price: 14}
+      - {material: WHITE_WOOL, bundle: 16, price: 7}
+      - {material: ORANGE_WOOL, bundle: 16, price: 7}
+      - {material: MAGENTA_WOOL, bundle: 16, price: 7}
+      - {material: LIGHT_BLUE_WOOL, bundle: 16, price: 7}
+      - {material: YELLOW_WOOL, bundle: 16, price: 7}
+      - {material: LIME_WOOL, bundle: 16, price: 7}
+      - {material: PINK_WOOL, bundle: 16, price: 7}
+      - {material: GRAY_WOOL, bundle: 16, price: 7}
+      - {material: LIGHT_GRAY_WOOL, bundle: 16, price: 7}
+      - {material: CYAN_WOOL, bundle: 16, price: 7}
+      - {material: PURPLE_WOOL, bundle: 16, price: 7}
+      - {material: BLUE_WOOL, bundle: 16, price: 7}
+      - {material: BROWN_WOOL, bundle: 16, price: 7}
+      - {material: GREEN_WOOL, bundle: 16, price: 7}
+      - {material: RED_WOOL, bundle: 16, price: 7}
+      - {material: BLACK_WOOL, bundle: 16, price: 7}
+  armor:
+    name: Armor
+    icon: DIAMOND_CHESTPLATE
+    items:
+      - {material: LEATHER_HELMET, bundle: 1, price: 5}
+      - {material: LEATHER_CHESTPLATE, bundle: 1, price: 8}
+      - {material: LEATHER_LEGGINGS, bundle: 1, price: 7}
+      - {material: LEATHER_BOOTS, bundle: 1, price: 4}
+      - {material: GOLDEN_HELMET, bundle: 1, price: 4}
+      - {material: GOLDEN_CHESTPLATE, bundle: 1, price: 7}
+      - {material: GOLDEN_LEGGINGS, bundle: 1, price: 6}
+      - {material: GOLDEN_BOOTS, bundle: 1, price: 4}
+      - {material: IRON_HELMET, bundle: 1, price: 5}
+      - {material: IRON_CHESTPLATE, bundle: 1, price: 9}
+      - {material: IRON_LEGGINGS, bundle: 1, price: 8}
+      - {material: IRON_BOOTS, bundle: 1, price: 4}
+      - {material: DIAMOND_HELMET, bundle: 1, price: 20}
+      - {material: DIAMOND_CHESTPLATE, bundle: 1, price: 32}
+      - {material: DIAMOND_LEGGINGS, bundle: 1, price: 28}
+      - {material: DIAMOND_BOOTS, bundle: 1, price: 16}
+  tools:
+    name: Tools
+    icon: IRON_PICKAXE
+    items:
+      - {material: WOODEN_PICKAXE, bundle: 1, price: 1}
+      - {material: WOODEN_AXE, bundle: 1, price: 1}
+      - {material: WOODEN_SHOVEL, bundle: 1, price: 1}
+      - {material: WOODEN_HOE, bundle: 1, price: 1}
+      - {material: WOODEN_SWORD, bundle: 1, price: 1}
+      - {material: GOLDEN_PICKAXE, bundle: 1, price: 3}
+      - {material: GOLDEN_AXE, bundle: 1, price: 3}
+      - {material: GOLDEN_SHOVEL, bundle: 1, price: 1}
+      - {material: GOLDEN_HOE, bundle: 1, price: 2}
+      - {material: GOLDEN_SWORD, bundle: 1, price: 2}
+      - {material: IRON_PICKAXE, bundle: 1, price: 3}
+      - {material: IRON_AXE, bundle: 1, price: 3}
+      - {material: IRON_SHOVEL, bundle: 1, price: 1}
+      - {material: IRON_HOE, bundle: 1, price: 2}
+      - {material: IRON_SWORD, bundle: 1, price: 2}
+      - {material: DIAMOND_PICKAXE, bundle: 1, price: 12}
+      - {material: DIAMOND_AXE, bundle: 1, price: 12}
+      - {material: DIAMOND_SHOVEL, bundle: 1, price: 4}
+      - {material: DIAMOND_HOE, bundle: 1, price: 8}
+      - {material: DIAMOND_SWORD, bundle: 1, price: 8}
+  meat:
+    name: Meat
+    icon: COOKED_BEEF
+    items:
+      - {material: BEEF, bundle: 16, price: 5}
+      - {material: PORKCHOP, bundle: 16, price: 5}
+      - {material: CHICKEN, bundle: 16, price: 4}
+      - {material: MUTTON, bundle: 16, price: 4}
+      - {material: RABBIT, bundle: 16, price: 4}
+      - {material: COOKED_BEEF, bundle: 16, price: 10}
+      - {material: COOKED_PORKCHOP, bundle: 16, price: 10}
+      - {material: COOKED_CHICKEN, bundle: 16, price: 8}
+      - {material: COOKED_MUTTON, bundle: 16, price: 9}
+      - {material: COOKED_RABBIT, bundle: 16, price: 8}

@@ -53,6 +53,73 @@ public final class Commands implements CommandExecutor, TabCompleter {
                 if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; }
                 dev.knightsmp.mods.gui.ResetMenu.show(plugin, p);
             }
+            case "aew" -> {
+                if (!sender.hasPermission("knightsmp.aew")) { plugin.send(sender, "no-permission"); return true; }
+                Player p = player(sender); if (p != null) plugin.aew.use(p, a);
+            }
+            case "unaew" -> {
+                if (!needOp(sender)) return true;
+                if (a.length != 1) { plugin.send(sender, "usage", "%usage%", "/unaew <user>"); return true; }
+                OfflinePlayer op = resolve(a[0]);
+                if (op == null) { plugin.send(sender, "player-not-found"); return true; }
+                plugin.aew.unsuspend(op, ok -> plugin.send(sender, ok ? "aew-unsuspended" : "db-error", "%player%", a[0]));
+            }
+            case "offend" -> offend(sender, a);
+            case "unoffend" -> {
+                if (!needOp(sender)) return true;
+                if (a.length != 1) { plugin.send(sender, "usage", "%usage%", "/unoffend <user>"); return true; }
+                OfflinePlayer op = resolve(a[0]);
+                if (op == null) { plugin.send(sender, "player-not-found"); return true; }
+                plugin.offend.unoffend(op, ok -> plugin.send(sender, ok ? "unoffend-done" : "db-error", "%player%", a[0]));
+            }
+            case "announce" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } plugin.announce.announce(p, a); }
+            case "arena" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } plugin.announce.arena(p); }
+            case "arenastart" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } plugin.announce.arenaStart(p); }
+            case "code" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length != 1) { plugin.send(p, "usage", "%usage%", "/code <code>"); return true; }
+                plugin.codes.redeem(p, a[0]);
+            }
+            case "newcode" -> {
+                if (!needOp(sender)) return true;
+                if (a.length != 3) { plugin.send(sender, "usage", "%usage%", "/newcode <code> <RFAM|money|bounty> <amount>"); return true; }
+                plugin.codes.create(sender, a[0], a[1], a[2]);
+            }
+            case "codelist" -> { if (needOp(sender)) plugin.codes.list(sender); }
+            case "closecode" -> {
+                if (!needOp(sender)) return true;
+                if (a.length != 1) { plugin.send(sender, "usage", "%usage%", "/closecode <code>"); return true; }
+                plugin.codes.close(sender, a[0]);
+            }
+            case "rteam" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length != 1) { plugin.send(p, "usage", "%usage%", "/rteam <player>"); return true; }
+                Player t = Bukkit.getPlayerExact(a[0]);
+                if (t == null) { plugin.send(p, "player-not-found"); return true; }
+                plugin.teams.request(p, t);
+            }
+            case "team" -> {
+                Player p = player(sender); if (p == null) return true;
+                switch (a.length == 0 ? "info" : a[0].toLowerCase(Locale.ROOT)) {
+                    case "accept" -> plugin.teams.accept(p);
+                    case "decline" -> plugin.teams.decline(p);
+                    case "disband" -> plugin.teams.disband(p);
+                    case "info" -> plugin.teams.info(p);
+                    default -> plugin.send(p, "usage", "%usage%", "/team <accept|decline|disband>");
+                }
+            }
+            case "tpa" -> { Player p = player(sender); if (p != null) plugin.tp.tpa(p); }
+            case "rtp" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length != 1) { plugin.send(p, "usage", "%usage%", "/rtp <player> | /rtp accept | /rtp decline"); return true; }
+                if (a[0].equalsIgnoreCase("accept")) plugin.tp.accept(p);
+                else if (a[0].equalsIgnoreCase("decline")) plugin.tp.decline(p);
+                else {
+                    Player t = Bukkit.getPlayerExact(a[0]);
+                    if (t == null) plugin.send(p, "player-not-found"); else plugin.tp.request(p, t);
+                }
+            }
+            case "stp" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.StpMenu(plugin, p).open(); }
             case "check" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.CheckChoiceMenu(plugin, p).open(); }
             case "anti" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.AntiMenu(plugin, p).open(); }
             case "settps" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } plugin.spawn.setTps(p, ok -> { }); }
@@ -63,7 +130,7 @@ public final class Commands implements CommandExecutor, TabCompleter {
             case "sethome" -> { Player p = player(sender); if (p != null) plugin.home.setHome(p); }
             case "home" -> { Player p = player(sender); if (p != null) plugin.home.home(p); }
             case "deletehome" -> { Player p = player(sender); if (p != null) plugin.home.deleteHome(p); }
-            case "bounty" -> { Player p = player(sender); if (p != null) BountyMenu.show(plugin, p); }
+            case "bounty", "hbounty" -> { Player p = player(sender); if (p != null) BountyMenu.show(plugin, p); }
             case "shop" -> { Player p = player(sender); if (p != null) new ShopMainMenu(plugin, p).open(); }
             case "shopkits" -> { Player p = player(sender); if (p != null) new KitMenu(plugin, p).open(); }
             case "sell" -> { Player p = player(sender); if (p != null) new SellMenu(plugin, p).open(); }
@@ -222,6 +289,30 @@ public final class Commands implements CommandExecutor, TabCompleter {
         }
     }
 
+    // ---------- helpers for the 4.0.0 commands ----------
+    private boolean needOp(CommandSender s) {
+        if (s.isOp()) return true;
+        plugin.send(s, "no-permission");
+        return false;
+    }
+
+    /** /offend <user> <s|m|hr|d> <amount> */
+    private void offend(CommandSender s, String[] a) {
+        if (!needOp(s)) return;
+        if (a.length != 3) { plugin.send(s, "usage", "%usage%", "/offend <user> <s|m|hr|d> <amount>"); return; }
+        long unit = dev.knightsmp.mods.fun.OffendManager.unitSeconds(a[1]);
+        long value;
+        try { value = Long.parseLong(a[2]); } catch (NumberFormatException e) { value = -1; }
+        long maxSeconds = Math.max(1, plugin.getConfig().getLong("offend.max-days", 3650)) * 86400L;
+        if (unit < 0 || value <= 0 || value > maxSeconds / unit) { plugin.send(s, "usage", "%usage%", "/offend <user> <s|m|hr|d> <amount>"); return; }
+        OfflinePlayer op = resolve(a[0]);
+        if (op == null) { plugin.send(s, "player-not-found"); return; }
+        if (op.isOp() || op.getUniqueId().equals(s instanceof Player pl ? pl.getUniqueId() : null)) { plugin.send(s, "offend-protected"); return; }
+        final long seconds = unit * value;
+        plugin.offend.offend(s instanceof Player pl2 ? pl2 : null, op, seconds, s.getName(),
+                ok -> plugin.send(s, ok ? "offend-done" : "db-error", "%player%", a[0], "%time%", dev.knightsmp.mods.fun.OffendManager.describe(seconds * 1000L)));
+    }
+
     // ---------- /knight admin ----------
     private void admin(CommandSender s, String[] a) {
         if (!perm(s, "knightsmp.admin")) return;
@@ -253,7 +344,11 @@ public final class Commands implements CommandExecutor, TabCompleter {
         List<String> out = new ArrayList<>(), pool = new ArrayList<>();
         String cur = a.length == 0 ? "" : a[a.length - 1].toLowerCase(Locale.ROOT);
         switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "pay", "money", "stat" -> { if (a.length == 1) players(pool); }
+            case "pay", "money", "stat", "unaew", "unoffend", "rteam" -> { if (a.length == 1) players(pool); }
+            case "offend" -> { if (a.length == 1) players(pool); else if (a.length == 2) pool.addAll(List.of("s", "m", "hr", "d")); }
+            case "team" -> { if (a.length == 1) pool.addAll(List.of("accept", "decline", "disband")); }
+            case "rtp" -> { if (a.length == 1) { players(pool); pool.addAll(List.of("accept", "decline")); } }
+            case "newcode" -> { if (a.length == 2) pool.addAll(List.of("RFAM", "money", "bounty")); }
             case "payanim" -> { if (a.length == 1) pool.addAll(List.of("on", "off")); }
             case "moneyadmin" -> {
                 if (a.length == 1) pool.addAll(List.of("give", "take", "set", "migrate"));

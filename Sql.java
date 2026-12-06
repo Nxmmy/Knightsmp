@@ -47,7 +47,7 @@ public final class Sql {
     public static final String MARKET_STOCK_RETURN = "UPDATE market_state SET stock=stock+? WHERE material=?";
 
     public static final String BOUNTY_CLAIM = "UPDATE accounts SET bounty=0 WHERE uuid=? AND bounty=?";
-    public static final String BOUNTY_ADD = "UPDATE accounts SET bounty=MIN(?, bounty+?) WHERE uuid=?";
+    public static final String BOUNTY_ADD = "UPDATE accounts SET bounty=bounty+? WHERE uuid=?";
     public static final String BOUNTY_SET = "UPDATE accounts SET bounty=? WHERE uuid=?";
     public static final String LEADERBOARD = "SELECT uuid,name,bounty FROM accounts WHERE bounty>=? ORDER BY bounty DESC, rowid ASC LIMIT ?";
     public static final String BALTOP = "SELECT uuid,name,dollars FROM accounts ORDER BY dollars DESC, rowid ASC LIMIT ?";
@@ -76,4 +76,25 @@ public final class Sql {
     public static final String ADMIN_ALL = "SELECT uuid,name FROM admins";
     public static final String META_GET = "SELECT v FROM meta WHERE k=?";
     public static final String META_SET = "INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)";
+
+    // ---- 4.0.0: /aew suspensions, /offend bans, teams, reward codes
+    public static final String CREATE_AEW = "CREATE TABLE IF NOT EXISTS aew_suspended (uuid TEXT PRIMARY KEY, name TEXT NOT NULL, amount TEXT NOT NULL, ts INTEGER NOT NULL)";
+    public static final String AEW_SUSPEND = "INSERT OR REPLACE INTO aew_suspended(uuid,name,amount,ts) VALUES(?,?,?,?)";
+    public static final String AEW_UNSUSPEND = "DELETE FROM aew_suspended WHERE uuid=?";
+    public static final String AEW_ALL = "SELECT uuid FROM aew_suspended";
+    public static final String CREATE_OFFENCES = "CREATE TABLE IF NOT EXISTS offences (uuid TEXT PRIMARY KEY, name TEXT NOT NULL, until INTEGER NOT NULL, by_name TEXT, ts INTEGER NOT NULL)";
+    public static final String OFFEND_SET = "INSERT OR REPLACE INTO offences(uuid,name,until,by_name,ts) VALUES(?,?,?,?,?)";
+    public static final String OFFEND_DELETE = "DELETE FROM offences WHERE uuid=?";
+    public static final String OFFEND_ALL = "SELECT uuid,name,until FROM offences";
+    public static final String CREATE_TEAMS = "CREATE TABLE IF NOT EXISTS teams (uuid TEXT PRIMARY KEY, partner TEXT NOT NULL)";
+    public static final String TEAM_SET = "INSERT OR REPLACE INTO teams(uuid,partner) VALUES(?,?)";
+    public static final String TEAM_DELETE = "DELETE FROM teams WHERE uuid=? OR uuid=?";
+    public static final String TEAM_ALL = "SELECT uuid,partner FROM teams";
+    public static final String CREATE_CODES = "CREATE TABLE IF NOT EXISTS codes (code TEXT PRIMARY KEY COLLATE NOCASE, type TEXT NOT NULL, amount INTEGER NOT NULL, active INTEGER NOT NULL DEFAULT 1, created_by TEXT, ts INTEGER NOT NULL)";
+    public static final String CREATE_CODE_USES = "CREATE TABLE IF NOT EXISTS code_uses (code TEXT NOT NULL COLLATE NOCASE, uuid TEXT NOT NULL, ts INTEGER NOT NULL, PRIMARY KEY(code, uuid))";
+    public static final String CODE_INSERT = "INSERT OR IGNORE INTO codes(code,type,amount,active,created_by,ts) VALUES(?,?,?,1,?,?)";
+    public static final String CODE_CLOSE = "UPDATE codes SET active=0 WHERE code=?";
+    public static final String CODE_USE = "INSERT OR IGNORE INTO code_uses(code,uuid,ts) VALUES(?,?,?)";
+    public static final String CODES_ALL = "SELECT code,type,amount,active FROM codes ORDER BY ts";
+    public static final String CODE_USES_ALL = "SELECT code,uuid FROM code_uses";
 }

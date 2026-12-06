@@ -55,8 +55,8 @@ public final class AdminManager {
         return out;
     }
 
-    /** "[ADMIN] " for admins, empty otherwise. */
-    public String badge(Player p) { return isAdmin(p) ? plugin.getConfig().getString("admin.badge", "&c&l[ADMIN]&r ") : ""; }
+    /** "[ADMIN]" for admins, empty otherwise (no space: [ADMIN]Name). */
+    public String badge(Player p) { return isAdmin(p) ? plugin.getConfig().getString("admin.badge", "&c&l[ADMIN]&r") : ""; }
 
     /** Grants the admin rank (saved first; the rank is only shown after the save succeeded). */
     public void add(OfflinePlayer target, Consumer<Boolean> done) {

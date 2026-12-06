@@ -1,4 +1,4 @@
-schema: 2
+schema: 4
 # Shop pricing rules. EVERY item the running server knows that is a block (and anything matched by a rule with item: true) is listed in the shop
 # automatically: the first matching rule gives its category, price per item (unit) and pack size (amount). Pack price = round(unit x amount), minimum $1 (unit 0 = free).
 # Blocks matching no rule are not sold (fallback category is empty); set a category there to list them at the fallback price. Anything in shop.yml is skipped here.

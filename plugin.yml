@@ -8,6 +8,23 @@ description: KnightSMP all-in-one plugin - Dollar economy, shops, kits, market, 
 softdepend: [Geyser-Spigot, floodgate, ViaVersion, ViaBackwards]
 
 commands:
+  aew: {description: "/aew - Give money to user", usage: "/aew <amount>", permission: knightsmp.aew}
+  unaew: {description: Lift an /aew suspension (operators), usage: "/unaew <user>", permission: knightsmp.unaew}
+  offend: {description: Ban a player for a custom time (operators), usage: "/offend <user> <s|m|hr|d> <amount>", permission: knightsmp.offend}
+  unoffend: {description: Lift an /offend ban (operators), usage: "/unoffend <user>", permission: knightsmp.offend}
+  announce: {description: Announce to the server (operators), usage: "/announce <message> [anonymous]", permission: knightsmp.announce}
+  arena: {description: Teleport everyone to you (operators), usage: /arena, permission: knightsmp.arena}
+  arenastart: {description: Start the arena countdown (operators), usage: /arenastart, permission: knightsmp.arena}
+  code: {description: Use a reward code, usage: "/code <code>", permission: knightsmp.code}
+  newcode: {description: Create a reward code (operators), usage: "/newcode <code> <RFAM|money|bounty> <amount>", permission: knightsmp.newcode}
+  codelist: {description: List usable codes (operators), usage: /codelist, permission: knightsmp.newcode}
+  closecode: {description: Close a reward code (operators), usage: "/closecode <code>", permission: knightsmp.newcode}
+  rteam: {description: Ask a player to team up, usage: "/rteam <player>", permission: knightsmp.team}
+  team: {description: Accept, decline or disband your team, usage: "/team <accept|decline|disband>", permission: knightsmp.team}
+  tpa: {description: Random teleport, usage: /tpa, permission: knightsmp.tpa}
+  rtp: {description: Request to teleport to a player, usage: "/rtp <player> | /rtp accept | /rtp decline", permission: knightsmp.tpa}
+  stp: {description: Close or open the teleport system (operators), usage: /stp, permission: knightsmp.stp}
+  hbounty: {description: Bounty leaderboard, usage: /hbounty, permission: knightsmp.bounty}
   check: {description: Look at a player's inventory or Ender Chest (operators), usage: /check, permission: knightsmp.check}
   anti: {description: Anti-Netherite Mode switch (operators), usage: /anti, permission: knightsmp.anti}
   settps: {description: Set the /tps destination to your position (operators), usage: /settps, permission: knightsmp.settps}
@@ -30,6 +47,17 @@ commands:
   knight: {description: KnightSMP admin command, usage: "/knight <reload/setbounty/resetbounty/market/admin>", permission: knightsmp.admin}
 
 permissions:
+  knightsmp.bypass.cooldown: {default: op}
+  knightsmp.aew: {default: true}
+  knightsmp.code: {default: true}
+  knightsmp.team: {default: true}
+  knightsmp.tpa: {default: true}
+  knightsmp.unaew: {default: op}
+  knightsmp.offend: {default: op}
+  knightsmp.announce: {default: op}
+  knightsmp.arena: {default: op}
+  knightsmp.newcode: {default: op}
+  knightsmp.stp: {default: op}
   knightsmp.check: {default: op}
   knightsmp.anti: {default: op}
   knightsmp.settps: {default: op}

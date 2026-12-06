@@ -66,6 +66,7 @@ public final class HomeManager {
     }
 
     public void home(Player p) {
+        if (plugin.tp.closed(p)) return;
         Account a = plugin.economy.get(p);
         if (a == null) { plugin.send(p, "db-error"); return; }
         if (a.home == null) { plugin.send(p, "home-none"); return; }

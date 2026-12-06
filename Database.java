@@ -43,6 +43,11 @@ public final class Database {
             s.execute(Sql.CREATE_TX_INDEX);
             s.execute(Sql.CREATE_HOMES);
             s.execute(Sql.CREATE_ADMINS);
+            s.execute(Sql.CREATE_AEW);
+            s.execute(Sql.CREATE_OFFENCES);
+            s.execute(Sql.CREATE_TEAMS);
+            s.execute(Sql.CREATE_CODES);
+            s.execute(Sql.CREATE_CODE_USES);
             s.execute(Sql.CREATE_SETTINGS);
             s.execute(Sql.CREATE_ADMIN_LOG);
             s.execute(Sql.CREATE_KITS);

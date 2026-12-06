@@ -1,4 +1,4 @@
-schema: 2
+schema: 4
 # General shop - all prices in Dollars ($).  A price is for the WHOLE pack shown (amount).
 # Hand-priced items live here. Blocks/plants/redstone etc. are priced by the rules in blocks.yml (every obtainable block the server knows),
 # enchantment books by enchants.yml and potions by potions.yml. Prices marked EXACT in README come straight from the owner's specification.
@@ -35,7 +35,7 @@ categories:
       - {set: [IRON_HELMET, IRON_CHESTPLATE, IRON_LEGGINGS, IRON_BOOTS], name: "Full Iron Armor Set", icon: IRON_CHESTPLATE, price: 150}
       - {set: [DIAMOND_HELMET, DIAMOND_CHESTPLATE, DIAMOND_LEGGINGS, DIAMOND_BOOTS], name: "Full Diamond Armor Set", icon: DIAMOND_CHESTPLATE, price: 250}
       - {set: [NETHERITE_HELMET, NETHERITE_CHESTPLATE, NETHERITE_LEGGINGS, NETHERITE_BOOTS], name: "Full Netherite Armor Set", icon: NETHERITE_CHESTPLATE, price: 3500}
-      - {set: [LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS], name: "Full Leather Armor Set", icon: LEATHER_CHESTPLATE, price: 25}
+      - {set: [LEATHER_HELMET, LEATHER_CHESTPLATE, LEATHER_LEGGINGS, LEATHER_BOOTS], name: "Full Leather Armor Set", icon: LEATHER_CHESTPLATE, price: 60}
       - {set: [CHAINMAIL_HELMET, CHAINMAIL_CHESTPLATE, CHAINMAIL_LEGGINGS, CHAINMAIL_BOOTS], name: "Full Chainmail Armor Set", icon: CHAINMAIL_CHESTPLATE, price: 80}
       - {set: [GOLDEN_HELMET, GOLDEN_CHESTPLATE, GOLDEN_LEGGINGS, GOLDEN_BOOTS], name: "Full Golden Armor Set", icon: GOLDEN_CHESTPLATE, price: 70}
       - {set: [COPPER_HELMET, COPPER_CHESTPLATE, COPPER_LEGGINGS, COPPER_BOOTS], name: "Full Copper Armor Set", icon: COPPER_CHESTPLATE, price: 55, optional: true}

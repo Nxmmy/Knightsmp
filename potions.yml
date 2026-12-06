@@ -1,4 +1,4 @@
-schema: 2
+schema: 4
 # Potion shop. Every PotionType the server knows is sold as potion, splash potion and lingering potion
 # (generated from the server, so all variants are real, valid potions). price = base x variant x form.
 # base = the plain version; LONG_ x long-multiplier (redstone), STRONG_ x strong-multiplier (glowstone);

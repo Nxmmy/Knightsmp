@@ -24,8 +24,58 @@ mob-spawn:                  # /settings > Mob Spawn: Closed stops natural mob sp
   enabled: true
   radius: 64                # blocks (horizontal) around a Closed player where natural spawns are cancelled
 
+aew:                        # /aew <amount> - the abuse trap: 1..max pays, anything above kicks + suspends
+  max-amount: 1000
+  cooldown-seconds: 0       # raise this if you do not want /aew to be an unlimited money tap
+
+money:
+  kill-reward: 150          # Dollars every valid PvP kill pays the killer (the killer's BOUNTY still rises by bounty.increase-per-kill)
+
+pickpocket:                 # a kill has a chance to also take money from the victim's balance
+  enabled: true
+  chance: 0.5
+  min: 1
+  max: 50
+
+debuff:                     # kill sprees: N kills inside the window = a short debuff (weakness, slowness, mining fatigue)
+  enabled: true
+  kills: 3
+  window-seconds: 300
+  duration-seconds: 60
+  amplifier: 0
+
+king:                       # highest bounty = THE KING
+  display: "&e&l[THE KING]&r"          # shown directly before the name (chat tab list and name tag); the outline glows yellow
+  crown-texture: ""                    # a textured crown on the king's head: paste the "Value" of a crown head from minecraft-heads.com, or a textures.minecraft.net URL. Empty = no crown.
+
+team:
+  request-seconds: 60
+  friendly-fire: false      # teammates cannot hurt each other
+
+tpa:                        # /tpa = random teleport
+  world: ""
+  min-radius: 500
+  max-radius: 5000
+  center-x: 0
+  center-z: 0
+  attempts: 12
+  delay-seconds: 5
+  cooldown-seconds: 60
+  cancel-on-move: true
+  block-in-combat: true
+
+rtp:                        # /rtp <player> requests
+  request-seconds: 60
+  delay-seconds: 5
+
+anti:
+  notice-seconds: 20        # the "Anti-Netherite mode is On!" message is shown at most once per this many seconds
+
+offend:
+  max-days: 3650            # longest /offend ban
+
 admin:
-  badge: "&c&l[ADMIN]&r "   # shown before an admin's name in chat, tab list and name tags
+  badge: "&c&l[ADMIN]&r"    # shown directly before an admin's name in chat and the tab list
 
 tps:                        # /tps = the server's one general teleport: fixed coordinates, same rules as /home
   world: ""                 # empty = the main world; otherwise a world folder name
@@ -146,6 +196,83 @@ messages:
   reset-failed: "&cReset failed - nothing was changed. See the console."
   reset-done: "&aReset complete: money and bounty of &f%target% &awere reset (%count% accounts)."
   reset-notice: "&cAn admin reset your money and bounty."
+  # 4.0.0: /aew, /offend, codes, teams, teleport, arena, rewards
+  aew-suspended: "&cYou cannot Use this Command. Ask for Admin to Unsuspend you."
+  aew-given: "&aYou received %amount%&a."
+  aew-failed: "&c/aew failed - nothing was given."
+  aew-cooldown: "&cWait %seconds%s before using /aew again."
+  aew-op-limit: "&cThe limit is $%max% per use."
+  aew-kick-broadcast: "&c%player% has been kicked for Abusing the Amount of %amount%"
+  aew-kick-reason: "&cYou were kicked for abusing /aew. Ask an admin to unsuspend you."
+  aew-unsuspended: "&a%player% can use /aew again."
+  offend-kick: "&cYou are banned for %time%."
+  offend-done: "&a%player% was banned for %time%."
+  offend-protected: "&cYou cannot offend an admin or yourself."
+  unoffend-done: "&a%player% is no longer banned."
+  arena-gathered: "&aEveryone (%count% players) was teleported to you."
+  arena-gathered-notice: "&cAn admin gathered everyone for the arena!"
+  arena-busy: "&cThe arena countdown is already running."
+  code-invalid: "&cThat code is not valid."
+  code-used: "&cYou already used this code."
+  code-slow: "&cSlow down - wait a moment before trying another code."
+  code-failed: "&cThe code could not be used - nothing was changed."
+  code-redeemed: "&aCode accepted! You got: %reward%"
+  code-rfam-notice: "&6CodeSys: &f%player% &6has issued the Code:&f%code% &6That is RFAM Type. Give the reward to the user."
+  code-exists: "&cThe code %code% already exists."
+  code-created: "&aCode %code% created (%type% %amount%)."
+  code-closed: "&7Code %code% is now closed."
+  code-none: "&7There are no usable codes."
+  code-list-header: "&6Usable codes (%count%):"
+  team-sent: "&7Team request sent to &d%player%&7."
+  team-received: '&d%player% &7has sent You a Team Request! &f"/team accept" &7to Accept Team Request'
+  team-self: "&cYou cannot team with yourself."
+  team-already-you: "&cYou already have a team. Use /team disband first."
+  team-already-them: "&c%player% already has a team."
+  team-none: "&cYou have no pending team request."
+  team-offline: "&cThat player is no longer online."
+  team-formed: "&aYou are now teamed with &f%player%&a."
+  team-declined: "&7Team request declined."
+  team-declined-sender: "&c%player% declined your team request."
+  team-disbanded: "&7Your team was disbanded."
+  team-disbanded-by: "&c%player% disbanded your team."
+  team-no-team: "&7You are not in a team."
+  team-failed: "&cThe team change could not be saved - nothing changed."
+  team-info: "&7You are teamed with &f%player%&7."
+  tp-closed: "&cThe teleport system is closed by an admin."
+  tp-busy: "&cYou are already teleporting."
+  stp-opened: "&aTeleport system is OPEN."
+  stp-closed: "&cTeleport system is CLOSED."
+  tpa-searching: "&7Searching for a safe random spot..."
+  tpa-failed: "&cCould not find a safe location. Try again."
+  tpa-cooldown: "&cWait %seconds%s before another random teleport."
+  tpa-combat: "&cYou cannot teleport while in combat!"
+  tpa-countdown: "&dRandom teleport in &f%seconds%s&d... don't move!"
+  tpa-countdown-bar: "&dTeleporting in &f%seconds%s"
+  tpa-cancel-move: "&cTeleport cancelled: you moved."
+  tpa-cancel-combat: "&cTeleport cancelled: you are in combat."
+  tpa-cancel-damage: "&cTeleport cancelled: you took damage."
+  tpa-done: "&aTeleported!"
+  rtp-self: "&cYou cannot request yourself."
+  rtp-sent: "&7Teleport request sent to &d%player%&7."
+  rtp-received: '&d%player% &7wants to teleport to you. &f"/rtp accept" &7or &f"/rtp decline"'
+  rtp-none: "&cYou have no pending teleport request."
+  rtp-offline: "&cThat player is no longer online."
+  rtp-accepted: "&a%player% will be teleported to you."
+  rtp-requester-busy: "&c%player% cannot teleport right now."
+  rtp-declined: "&7Request declined."
+  rtp-declined-sender: "&c%player% declined your teleport request."
+  rtp-combat: "&cYou cannot teleport while in combat!"
+  rtp-countdown: "&dTeleporting to the player in &f%seconds%s&d... don't move!"
+  rtp-countdown-bar: "&dTeleporting in &f%seconds%s"
+  rtp-cancel-move: "&cTeleport cancelled: you moved."
+  rtp-cancel-combat: "&cTeleport cancelled: you are in combat."
+  rtp-cancel-damage: "&cTeleport cancelled: you took damage."
+  rtp-done: "&aTeleported!"
+  rtp-failed: "&cTeleport failed."
+  kill-reward: "&aKill reward: %amount%"
+  pickpocket-got: "&6You pickpocketed %amount% &6from &f%player%&6!"
+  pickpocket-lost: "&c%player% pickpocketed %amount% &cfrom you!"
+  debuff-applied: "&cYou killed too many players too fast! Weakness, Slowness and Mining Fatigue for %seconds%s."
   # /settps, /anti, /check, admins
   settps-done: "&a/tps is now set to &f%coords% &7(%world%)."
   settps-failed: "&cCould not save the /tps destination - nothing was changed."

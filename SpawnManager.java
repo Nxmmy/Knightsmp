@@ -88,6 +88,7 @@ public final class SpawnManager {
 
     public void tps(Player p) {
         if (!p.hasPermission("knightsmp.tps")) { plugin.send(p, "no-permission"); return; }
+        if (plugin.tp.closed(p)) return;
         World w = worldFor(dest());
         if (w == null) { plugin.send(p, "tps-world"); return; }
         boolean blockInCombat = plugin.getConfig().getBoolean("tps.block-in-combat", true);

@@ -27,7 +27,7 @@ public final class BountyMenu extends PagedMenu<Entry> {
     protected ItemStack render(Entry e, int index) {
         int rank = index + 1;
         String color = switch (rank) { case 1 -> "&6&l"; case 2 -> "&f&l"; case 3 -> "&c&l"; default -> "&7"; };
-        String tag = rank == 1 ? " &5&l★ WANTED #1" : rank <= 3 ? " &d★" : "";
+        String tag = rank == 1 ? " &e&lTHE KING" : rank <= 3 ? " &d★" : "";
         return Items.head(Bukkit.getOfflinePlayer(e.id()), color + e.name() + tag,
                 List.of("&8Rank: &f#" + rank, "&8Bounty: " + Money.fmt(e.bounty())), rank <= 3);
     }
