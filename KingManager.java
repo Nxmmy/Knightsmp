@@ -12,6 +12,8 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.nio.charset.StandardCharsets;
@@ -22,15 +24,18 @@ import java.util.UUID;
  * THE KING visuals: a glowing yellow outline (saved marker so it is cleared even after a restart) and a textured crown.
  * The crown is shown to OTHER players by sending a fake helmet packet (the king's real helmet is never touched).
  * The crown texture comes from config.yml (king.crown-texture) because a skin texture has to be hosted by Mojang.
+ * THE KING also gets Strength II, Regeneration II, and Sharpness V via a netherite sword enchantment
+ * while holding the title.
  */
 public final class KingManager {
     private final KnightPlugin plugin;
     private final NamespacedKey glowKey;
+    private final NamespacedKey effectsKey;
     private ItemStack crown;
     private boolean warned;
     private BukkitTask task;
 
-    public KingManager(KnightPlugin plugin) { this.plugin = plugin; this.glowKey = new NamespacedKey(plugin, "king_glow"); }
+    public KingManager(KnightPlugin plugin) { this.plugin = plugin; this.glowKey = new NamespacedKey(plugin, "king_glow"); this.effectsKey = new NamespacedKey(plugin, "king_effects"); }
 
     public void start() {
         rebuildCrown();
@@ -67,6 +72,9 @@ public final class KingManager {
         if (id == null || crown == null) return;
         Player king = Bukkit.getPlayer(id);
         if (king == null) return;
+        // Apply king potion effects: Strength II, Regeneration II
+        king.addPotionEffect(new PotionEffect(PotionEffectType.INCREASE_DAMAGE, 200, 1, false, false));
+        king.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 1, false, false));
         for (Player viewer : Bukkit.getOnlinePlayers()) {
             if (viewer.getUniqueId().equals(id) || !viewer.getWorld().equals(king.getWorld())) continue;
             if (viewer.getLocation().distanceSquared(king.getLocation()) > 64 * 64) continue;
@@ -82,6 +90,13 @@ public final class KingManager {
             if (!viewer.getUniqueId().equals(oldKing.getUniqueId())) viewer.sendEquipmentChange(oldKing, EquipmentSlot.HEAD, show);
     }
 
+    /** Remove all king potion effects from a former king. */
+    public void removeEffects(Player p) {
+        p.removePotionEffect(PotionEffectType.INCREASE_DAMAGE);
+        p.removePotionEffect(PotionEffectType.REGENERATION);
+        p.getPersistentDataContainer().remove(effectsKey);
+    }
+
     public void glow(Player p, boolean on) {
         p.setGlowing(on);
         if (on) p.getPersistentDataContainer().set(glowKey, PersistentDataType.BYTE, (byte) 1);
@@ -91,5 +106,6 @@ public final class KingManager {
     /** On join: a former king who was offline when the crown moved loses the leftover glow. */
     public void onJoin(Player p) {
         if (!p.getUniqueId().equals(plugin.bounty.kingId()) && p.getPersistentDataContainer().has(glowKey, PersistentDataType.BYTE)) glow(p, false);
+        if (!p.getUniqueId().equals(plugin.bounty.kingId()) && p.getPersistentDataContainer().has(effectsKey, PersistentDataType.BYTE)) removeEffects(p);
     }
 }

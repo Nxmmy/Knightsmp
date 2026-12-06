@@ -50,6 +50,7 @@ public final class KnightPlugin extends JavaPlugin {
     public dev.knightsmp.mods.fun.TeamManager teams;
     public dev.knightsmp.mods.fun.CodeManager codes;
     public dev.knightsmp.mods.fun.AnnounceManager announce;
+    public dev.knightsmp.mods.fun.WaypointManager waypoints;
     public dev.knightsmp.mods.home.TpSystem tp;
     public dev.knightsmp.mods.bounty.KingManager king;
     public ResetManager reset;
@@ -101,7 +102,7 @@ public final class KnightPlugin extends JavaPlugin {
         shop.load();
         kits.load();
         market.load();
-        try { admins.load(); anti.load(); spawn.load(); aew.load(); offend.load(); teams.load(); codes.load(); tp.load(); }
+        try { admins.load(); anti.load(); spawn.load(); aew.load(); offend.load(); teams.load(); codes.load(); tp.load(); waypoints.load(); }
         catch (Exception e) { getLogger().log(Level.SEVERE, "Could not load admin, anti-netherite or /tps settings", e); }
         anti.start();
         king.start();

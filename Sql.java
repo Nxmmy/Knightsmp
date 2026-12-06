@@ -77,6 +77,12 @@ public final class Sql {
     public static final String META_GET = "SELECT v FROM meta WHERE k=?";
     public static final String META_SET = "INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)";
 
+    // ---- 5.0.0: waypoints
+    public static final String CREATE_WAYPOINTS = "CREATE TABLE IF NOT EXISTS waypoints (name TEXT PRIMARY KEY COLLATE NOCASE, x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, world TEXT NOT NULL, owner TEXT NOT NULL)";
+    public static final String WP_SET = "INSERT OR REPLACE INTO waypoints(name,x,y,z,world,owner) VALUES(?,?,?,?,?,?)";
+    public static final String WP_DELETE = "DELETE FROM waypoints WHERE name=?";
+    public static final String WP_ALL = "SELECT name,x,y,z,world,owner FROM waypoints";
+
     // ---- 4.0.0: /aew suspensions, /offend bans, teams, reward codes
     public static final String CREATE_AEW = "CREATE TABLE IF NOT EXISTS aew_suspended (uuid TEXT PRIMARY KEY, name TEXT NOT NULL, amount TEXT NOT NULL, ts INTEGER NOT NULL)";
     public static final String AEW_SUSPEND = "INSERT OR REPLACE INTO aew_suspended(uuid,name,amount,ts) VALUES(?,?,?,?)";

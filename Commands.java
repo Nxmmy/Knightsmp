@@ -108,17 +108,17 @@ public final class Commands implements CommandExecutor, TabCompleter {
                     default -> plugin.send(p, "usage", "%usage%", "/team <accept|decline|disband>");
                 }
             }
-            case "tpa" -> { Player p = player(sender); if (p != null) plugin.tp.tpa(p); }
-            case "rtp" -> {
+            case "tpa" -> {
                 Player p = player(sender); if (p == null) return true;
-                if (a.length != 1) { plugin.send(p, "usage", "%usage%", "/rtp <player> | /rtp accept | /rtp decline"); return true; }
+                if (a.length != 1) { plugin.send(p, "usage", "%usage%", "/tpa <player> | /tpa accept | /tpa decline"); return true; }
                 if (a[0].equalsIgnoreCase("accept")) plugin.tp.accept(p);
                 else if (a[0].equalsIgnoreCase("decline")) plugin.tp.decline(p);
                 else {
                     Player t = Bukkit.getPlayerExact(a[0]);
-                    if (t == null) plugin.send(p, "player-not-found"); else plugin.tp.request(p, t);
+                    if (t == null) plugin.send(p, "player-not-found"); else plugin.tp.tpa(p, t);
                 }
             }
+            case "rtp" -> { Player p = player(sender); if (p != null) plugin.tp.rtp(p); }
             case "stp" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.StpMenu(plugin, p).open(); }
             case "check" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.CheckChoiceMenu(plugin, p).open(); }
             case "anti" -> { if (!(sender instanceof Player p) || !p.isOp()) { plugin.send(sender, "no-permission"); return true; } new dev.knightsmp.mods.gui.AntiMenu(plugin, p).open(); }
@@ -131,7 +131,36 @@ public final class Commands implements CommandExecutor, TabCompleter {
             case "home" -> { Player p = player(sender); if (p != null) plugin.home.home(p); }
             case "deletehome" -> { Player p = player(sender); if (p != null) plugin.home.deleteHome(p); }
             case "bounty", "hbounty" -> { Player p = player(sender); if (p != null) BountyMenu.show(plugin, p); }
-            case "shop" -> { Player p = player(sender); if (p != null) new ShopMainMenu(plugin, p).open(); }
+            case "shop" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length >= 1 && a[0].equalsIgnoreCase("search")) {
+                    String term = a.length >= 2 ? a[1] : "";
+                    new ShopSearchMenu(plugin, p).search(term);
+                } else {
+                    new ShopMainMenu(plugin, p).open();
+                }
+            }
+            case "wp" -> {
+                Player p = player(sender); if (p == null) return true;
+                if (a.length == 0 || a[0].equalsIgnoreCase("list")) plugin.waypoints.list(p);
+                else if (a[0].equalsIgnoreCase("add")) {
+                    if (a.length < 2) { plugin.send(p, "usage", "%usage%", "/wp add <name>"); return true; }
+                    plugin.waypoints.add(p, a[1]);
+                }
+                else if (a[0].equalsIgnoreCase("remove")) {
+                    if (a.length < 2) { plugin.send(p, "usage", "%usage%", "/wp remove <name>"); return true; }
+                    plugin.waypoints.remove(p, a[1]);
+                }
+                else if (a[0].equalsIgnoreCase("rename")) {
+                    if (a.length < 3) { plugin.send(p, "usage", "%usage%", "/wp rename <old> <new>"); return true; }
+                    plugin.waypoints.rename(p, a[1], a[2]);
+                }
+                else if (a[0].equalsIgnoreCase("tp")) {
+                    if (a.length < 2) { plugin.send(p, "usage", "%usage%", "/wp tp <name>"); return true; }
+                    plugin.waypoints.teleport(p, a[1]);
+                }
+                else plugin.send(p, "usage", "%usage%", "/wp <add|remove|rename|tp|list>");
+            }
             case "shopkits" -> { Player p = player(sender); if (p != null) new KitMenu(plugin, p).open(); }
             case "sell" -> { Player p = player(sender); if (p != null) new SellMenu(plugin, p).open(); }
             case "money" -> money(sender, a);
@@ -348,6 +377,10 @@ public final class Commands implements CommandExecutor, TabCompleter {
             case "offend" -> { if (a.length == 1) players(pool); else if (a.length == 2) pool.addAll(List.of("s", "m", "hr", "d")); }
             case "team" -> { if (a.length == 1) pool.addAll(List.of("accept", "decline", "disband")); }
             case "rtp" -> { if (a.length == 1) { players(pool); pool.addAll(List.of("accept", "decline")); } }
+            case "wp" -> {
+                if (a.length == 1) pool.addAll(List.of("add", "remove", "rename", "tp", "list"));
+                else if (a.length == 2 && a[0].equalsIgnoreCase("rename")) players(pool);
+            }
             case "newcode" -> { if (a.length == 2) pool.addAll(List.of("RFAM", "money", "bounty")); }
             case "payanim" -> { if (a.length == 1) pool.addAll(List.of("on", "off")); }
             case "moneyadmin" -> {

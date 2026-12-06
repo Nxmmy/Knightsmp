@@ -21,8 +21,9 @@ commands:
   closecode: {description: Close a reward code (operators), usage: "/closecode <code>", permission: knightsmp.newcode}
   rteam: {description: Ask a player to team up, usage: "/rteam <player>", permission: knightsmp.team}
   team: {description: Accept, decline or disband your team, usage: "/team <accept|decline|disband>", permission: knightsmp.team}
-  tpa: {description: Random teleport, usage: /tpa, permission: knightsmp.tpa}
-  rtp: {description: Request to teleport to a player, usage: "/rtp <player> | /rtp accept | /rtp decline", permission: knightsmp.tpa}
+  tpa: {description: Request to teleport to a player, usage: "/tpa <player> | /tpa accept | /tpa decline", permission: knightsmp.tpa}
+  rtp: {description: Random teleport, usage: /rtp, permission: knightsmp.tpa}
+  wp: {description: Waypoints: /wp add <name>, /wp list, /wp rename <old> <new>, /wp tp <name>, permission: knightsmp.wp}
   stp: {description: Close or open the teleport system (operators), usage: /stp, permission: knightsmp.stp}
   hbounty: {description: Bounty leaderboard, usage: /hbounty, permission: knightsmp.bounty}
   check: {description: Look at a player's inventory or Ender Chest (operators), usage: /check, permission: knightsmp.check}
@@ -58,6 +59,7 @@ permissions:
   knightsmp.arena: {default: op}
   knightsmp.newcode: {default: op}
   knightsmp.stp: {default: op}
+  knightsmp.wp: {default: true}
   knightsmp.check: {default: op}
   knightsmp.anti: {default: op}
   knightsmp.settps: {default: op}

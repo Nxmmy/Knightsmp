@@ -52,7 +52,11 @@ team:
   request-seconds: 60
   friendly-fire: false      # teammates cannot hurt each other
 
-tpa:                        # /tpa = random teleport
+tpa:                        # /tpa <player> requests
+  request-seconds: 60
+  delay-seconds: 5
+
+rtp:                        # /rtp = random teleport
   world: ""
   min-radius: 500
   max-radius: 5000
@@ -63,10 +67,6 @@ tpa:                        # /tpa = random teleport
   cooldown-seconds: 60
   cancel-on-move: true
   block-in-combat: true
-
-rtp:                        # /rtp <player> requests
-  request-seconds: 60
-  delay-seconds: 5
 
 anti:
   notice-seconds: 20        # the "Anti-Netherite mode is On!" message is shown at most once per this many seconds
@@ -122,6 +122,18 @@ wanted-role:
   announce: true
   on-gain-commands: []      # e.g. ["lp user %player% parent add wanted"]
   on-lose-commands: []
+
+# waypoints
+waypoint:
+  add: "&7Added waypoint &f%name% &7at your location."
+  list-header: "&5&lWaypoints:"
+  list-entry: "&7&f%name% &7at &f%x%, %y%, %z% &7(owner: %owner%)"
+  not-found: "&cWaypoint not found: &f%name%"
+  exists: "&cA waypoint named &f%name% &calready exists."
+  invalid-name: "&cInvalid waypoint name."
+  removed: "&7Removed waypoint &f%name%&7."
+  teleported: "&7Teleported to waypoint &f%name%&7."
+  no-world: "&cThat waypoint's world is not loaded."
 
 gui:
   fill-empty-slots: true    # dark-gray background in unused menu slots; false leaves them empty (borders stay)
@@ -235,6 +247,7 @@ messages:
   team-declined-sender: "&c%player% declined your team request."
   team-disbanded: "&7Your team was disbanded."
   team-disbanded-by: "&c%player% disbanded your team."
+  team-full: "&cTeam is full (max %max% players)."
   team-no-team: "&7You are not in a team."
   team-failed: "&cThe team change could not be saved - nothing changed."
   team-info: "&7You are teamed with &f%player%&7."
@@ -242,33 +255,33 @@ messages:
   tp-busy: "&cYou are already teleporting."
   stp-opened: "&aTeleport system is OPEN."
   stp-closed: "&cTeleport system is CLOSED."
-  tpa-searching: "&7Searching for a safe random spot..."
-  tpa-failed: "&cCould not find a safe location. Try again."
-  tpa-cooldown: "&cWait %seconds%s before another random teleport."
+  tpa-self: "&cYou cannot request yourself."
+  tpa-sent: "&7Teleport request sent to &d%player%&7."
+  tpa-received: '&d%player% &7wants to teleport to you. &f"/tpa accept" &7or &f"/tpa decline"'
+  tpa-none: "&cYou have no pending teleport request."
+  tpa-offline: "&cThat player is no longer online."
+  tpa-accepted: "&a%player% will be teleported to you."
+  tpa-requester-busy: "&c%player% cannot teleport right now."
+  tpa-declined: "&7Request declined."
+  tpa-declined-sender: "&c%player% declined your teleport request."
   tpa-combat: "&cYou cannot teleport while in combat!"
-  tpa-countdown: "&dRandom teleport in &f%seconds%s&d... don't move!"
+  tpa-countdown: "&dTeleporting to the player in &f%seconds%s&d... don't move!"
   tpa-countdown-bar: "&dTeleporting in &f%seconds%s"
   tpa-cancel-move: "&cTeleport cancelled: you moved."
   tpa-cancel-combat: "&cTeleport cancelled: you are in combat."
   tpa-cancel-damage: "&cTeleport cancelled: you took damage."
   tpa-done: "&aTeleported!"
-  rtp-self: "&cYou cannot request yourself."
-  rtp-sent: "&7Teleport request sent to &d%player%&7."
-  rtp-received: '&d%player% &7wants to teleport to you. &f"/rtp accept" &7or &f"/rtp decline"'
-  rtp-none: "&cYou have no pending teleport request."
-  rtp-offline: "&cThat player is no longer online."
-  rtp-accepted: "&a%player% will be teleported to you."
-  rtp-requester-busy: "&c%player% cannot teleport right now."
-  rtp-declined: "&7Request declined."
-  rtp-declined-sender: "&c%player% declined your teleport request."
+  tpa-failed: "&cTeleport failed."
+  rtp-searching: "&7Searching for a safe random spot..."
+  rtp-failed: "&cCould not find a safe location. Try again."
+  rtp-cooldown: "&cWait %seconds%s before another random teleport."
   rtp-combat: "&cYou cannot teleport while in combat!"
-  rtp-countdown: "&dTeleporting to the player in &f%seconds%s&d... don't move!"
+  rtp-countdown: "&dRandom teleport in &f%seconds%s&d... don't move!"
   rtp-countdown-bar: "&dTeleporting in &f%seconds%s"
   rtp-cancel-move: "&cTeleport cancelled: you moved."
   rtp-cancel-combat: "&cTeleport cancelled: you are in combat."
   rtp-cancel-damage: "&cTeleport cancelled: you took damage."
   rtp-done: "&aTeleported!"
-  rtp-failed: "&cTeleport failed."
   kill-reward: "&aKill reward: %amount%"
   pickpocket-got: "&6You pickpocketed %amount% &6from &f%player%&6!"
   pickpocket-lost: "&c%player% pickpocketed %amount% &cfrom you!"
@@ -335,6 +348,7 @@ messages:
   bounty-set: "&7Bounty of &d%player% &7is now %bounty%&7."
   wanted-gain-broadcast: "&d%player% &7is now %role%&7!"
   # shops
+  shop-search-hint: "&7Use &f/shop search <item name> &7to find items."
   shop-bought: "&aBought &f%item% &afor %price%&a."
   shop-no-space: "&cNot enough inventory space."
   shop-no-funds: "&cYou cannot afford this (&f%price%&c). Your balance: %balance%"
